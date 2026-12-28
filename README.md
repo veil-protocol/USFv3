@@ -53,21 +53,17 @@ from your seed.** Steps 4–5 harden a rough draft into something defensible.
 ## What's in the box
 
 ```
-engine/          the wiring (the whole point — these actually run)
-  calibrator.py    CS/DC/AE/VA/TC → PL. First real implementation of a model
-                   that was specced in every prior version and never coded.
-  usf.py           the planner: vision → configured, staged execution plan
-  registry.yaml    207 synthesized agents across 6 domains
+engine/          the wired product (stdlib, runs)
+  calibrator.py    CS/DC/AE/VA/TC → PL (first real implementation; never coded before)
+  usf.py           the planner: vision → configured, staged plan; loads the registry
+  registry.yaml/.json  103 live specialist agents (+104 source-stubs pending) selected by domain
   archetypes/      the 5 universal archetypes (ARC-TH/AD/IM/ST/QA)
-  domain_detector.py · spawner.py
-  efficiency/      context tiering · dedup · token budget · TLDR
-  evolution/       self-improvement patterns (SONA · ledger · consensus · …)
-SPEC/            the specification (core · precision · self-evolution · …)
-  evolution-log/   the reproducible red-team cycle log (the paper's data)
-  net-new-methods/ orthogonal-chain verification, uncertainty quant, cross-domain transfer
-templates/       the domain gallery (TMPL-SEC-AUTONOMOUS = the security exhibit)
-.claude/         Claude Code integration: hooks + skills
-demos/           worked runs, incl. the convergence-table reproduction
+  codex.py         codified-output grammar + tiered/deduped context assembly
+  verification.py  chains A–I, dependency-aware blind-vote consensus
+  evolution/       capability-scope gate · version-lineage · bootstrap · oracle-meta loop · red-team cycle
+  _harvested/      reference impls from prior versions, being progressively re-wired (not all on the live path yet)
+SPEC/            the specification (core · precision · self-evolution · net-new-methods · evolution-log)
+templates/       the 16-template library + domain exhibits   config/  .claude/  demos/
 ```
 
 ## Quickstart
@@ -89,21 +85,30 @@ reported 0×, the calibrator was never coded, the template dir was empty, the
 plan-mode hooks never existed). v3's commitment is the inverse: **specification
 that runs** — every feature is either connected or honestly cut.
 
-All components are built, wired, and pass the self-test gate (`run_tests.py`,
-10/10). Zero third-party dependencies — Python 3.10+ standard library only.
+The core planner/spec/verification layer is wired and passes the self-test gate
+(`run_tests.py`, 10/10); zero third-party dependencies (Python 3.10+ stdlib).
+A full self-audit against every prior version found that some of the prior
+versions' **runtime intelligence** (self-evolution behaviour, cross-session
+memory, adaptive routing) shipped as **dormant reference copies** under
+`engine/_harvested/`, not on the live path — remediation is in progress and this
+table states the honest current status (see `SPEC/AUDIT.md`).
 
 | Component | State |
 |---|---|
-| Precision calibrator (CS/DC/AE/VA/TC) | ✅ built + tested (was never coded before) |
-| Canonical specs + 207-agent registry + archetypes | ✅ consolidated |
-| Planner / staged pipeline | ✅ wired + tested |
-| Verification chains + consensus | ✅ wired + tested |
-| Self-evolution loop + capability-scope gate + cycle harness | ✅ wired + reproduces the paper's convergence |
-| Codified-output grammar + efficiency wiring | ✅ wired (4.74× vs old 1.0×) |
-| Plan-mode hook (the glue that never existed) | ✅ wired + tested |
+| Precision calibrator (CS/DC/AE/VA/TC) | ✅ wired + tested (never coded before) |
+| Specs + template library + archetypes | ✅ consolidated (byte-identical to richest sources) |
+| Agent registry (103 live specialists + 104 source-stubs pending) | ✅ loaded + selected by domain |
+| Planner / staged pipeline / interactive gate | ✅ wired + tested |
+| Verification chains A–I (dependency-aware blind-vote) | ✅ wired; Byzantine consensus → re-wiring |
+| Codified-output grammar | ✅ wired · efficiency assembler (codex) → being put on the live path |
+| Self-evolution: capability-scope gate · version-lineage · bootstrap · cycle harness | ✅ wired (reproduces the paper's convergence) |
+| Self-evolution: learning / consensus / memory (SONA · learning-daemon · ledger) | ⏳ dormant in `_harvested/` → re-wiring |
+| Plan-mode hook | ✅ wired + tested |
 
-Reference implementations harvested from prior versions (not on the wired path)
-are kept under `engine/_harvested/` for provenance.
+Honesty note: `"207 agents"` means **103 fully-defined** specialist agents plus
+**104 source-stub** entries whose definition files are not shipped. Reference
+implementations under `engine/_harvested/` are being re-wired progressively, not
+all on the live path yet.
 
 ## Lineage
 

@@ -34,6 +34,12 @@ def main() -> int:
         raw = sys.stdin.read()
         event = json.loads(raw) if raw.strip() else {}
         prompt = event.get("prompt", "")
+        # Ignore injected harness/tool text (task-notifications, hook echoes, system
+        # reminders) — the router must only react to genuine user prompts.
+        if any(m in prompt for m in ("<task-notification", "tool-use-id", "task-id>",
+                                     "UserPromptSubmit hook", "<system-reminder",
+                                     "[USF v3 ROUTER]")):
+            return 0
         low = prompt.lower()
         if not any(t in low for t in TRIGGERS):
             return 0  # not a USF prompt — stay silent

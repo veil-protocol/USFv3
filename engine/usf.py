@@ -22,7 +22,9 @@ Stdlib only.
 from __future__ import annotations
 
 import argparse
+import functools
 import json
+import pathlib
 import sys
 from dataclasses import asdict, dataclass, field
 
@@ -213,6 +215,61 @@ def select_template(domain: str) -> str | None:
 
 
 # --------------------------------------------------------------------------
+# Agent registry — the specialist library (engine/registry.json, built from
+# registry.yaml). The planner SELECTS real specialists by domain and recommends
+# them alongside the archetype panel. (103 agents carry a full prompt_template;
+# 104 are source-stubs whose definition files are not shipped — reported honestly.)
+# --------------------------------------------------------------------------
+
+_REGISTRY_PATH = pathlib.Path(__file__).with_name("registry.json")
+
+# domain family -> technology sub-categories that hold REAL (prompt_template) agents.
+_FAMILY_CATEGORIES: dict[str, list[str]] = {
+    "security": ["security_reconnaissance", "security_web_exploitation",
+                 "security_privilege_escalation", "security_active_directory"],
+    "software": ["development_code_review", "development_testing", "development_debugging"],
+    "science":  ["research_analysis", "research_osint"],
+}
+
+
+@functools.lru_cache(maxsize=1)
+def load_registry() -> dict:
+    try:
+        return json.loads(_REGISTRY_PATH.read_text())
+    except Exception:
+        return {}
+
+
+def select_agents(domain: str, limit: int = 4) -> list[dict]:
+    """Real specialist agents from the registry for this domain (empty if none)."""
+    tech = load_registry().get("technology", {})
+    out: list[dict] = []
+    for cat in _FAMILY_CATEGORIES.get(domain_family(domain), []):
+        for a in tech.get(cat, []):
+            if isinstance(a, dict) and a.get("prompt_template"):
+                out.append({"id": a.get("id"), "name": a.get("name"),
+                            "tools": a.get("tools", []), "category": cat})
+    return out[:limit]
+
+
+def registry_stats() -> tuple[int, int]:
+    """(real agents with prompt_template, source-stub agents)."""
+    reg = load_registry()
+    real = stub = 0
+    for top in ("technology", "legal", "business", "medical", "engineering",
+                "science", "cross_domain"):
+        node = reg.get(top, {})
+        for cat in (node.values() if isinstance(node, dict) else []):
+            for a in (cat if isinstance(cat, list) else []):
+                if isinstance(a, dict):
+                    if a.get("prompt_template"):
+                        real += 1
+                    elif a.get("source"):
+                        stub += 1
+    return real, stub
+
+
+# --------------------------------------------------------------------------
 # Verification chain legend (from the verification module; fallback inline).
 # --------------------------------------------------------------------------
 
@@ -263,6 +320,7 @@ class Plan:
     model: str
     use_archetypes: bool
     template: str | None
+    specialists: list[dict]
     verification_chains: list[str]
     expert_panel: list[dict]
     pipeline: list[dict]
@@ -290,6 +348,7 @@ def plan(task: str,
     chains = list(c.chains)
     model = model or auto_model(task, pl, c.domain)
     tmpl = template or select_template(c.domain)
+    specialists = select_agents(c.domain)
 
     return Plan(
         task=task, domain=c.domain,
@@ -298,7 +357,7 @@ def plan(task: str,
         compute_type=compute_type, compute_desc=COMPUTE_TYPES[compute_type]["desc"],
         aggregation=COMPUTE_TYPES[compute_type]["agg"],
         profile=profile, profile_desc=PROFILES[profile],
-        model=model, use_archetypes=use_archetypes, template=tmpl,
+        model=model, use_archetypes=use_archetypes, template=tmpl, specialists=specialists,
         verification_chains=chains, expert_panel=panel,
         pipeline=build_pipeline(c.domain, panel, c.chains),
         total_agents=len(chains) + len(panel),
@@ -331,6 +390,10 @@ def render_human(p: Plan) -> str:
         lines.append(f"    · {e['archetype']}  {e['persona']:<22} [{e['role']}]")
     if not p.expert_panel:
         lines.append("    (disabled — verification chains only)")
+    if p.specialists:
+        lines.append(f"  SPECIALISTS (from the agent registry — {len(p.specialists)} selected)")
+        for s in p.specialists:
+            lines.append(f"    · {s['id']:<22} {s['name']}  {s['tools']}")
     lines.append(f"  VERIFICATION CHAINS : {', '.join(p.verification_chains)}")
     lines += [bar, "  PIPELINE"]
     for s in p.pipeline:
@@ -377,6 +440,9 @@ def render_interface() -> str:
     out += ["", "  EXPERT ARCHETYPES  (--no-archetypes to disable the panel)"]
     for aid, (nm, mode) in ARCHETYPES.items():
         out.append(f"    o {aid}  {nm:<16} {mode}")
+
+    _real, _stub = registry_stats()
+    out += ["", f"  AGENT REGISTRY   {_real} live specialists (+{_stub} source-stubs pending) — auto-selected by domain"]
 
     out += ["", "  MAGIC KEYWORDS   ultrathink→PL5 · think→PL2 · eco→PL1",
             "",

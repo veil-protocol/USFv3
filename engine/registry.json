@@ -1,0 +1,2161 @@
+{
+ "version": "6.5-PRODUCTION",
+ "last_updated": "2026-01-24",
+ "total_agents": 207,
+ "domain_signals": {
+  "TECHNOLOGY": {
+   "high_confidence": [
+    "nmap",
+    "gobuster",
+    "sqlmap",
+    "xss",
+    "exploit",
+    "vulnerability",
+    "penetration",
+    "privilege escalation",
+    "active directory",
+    "kerberos",
+    "reverse shell",
+    "payload",
+    "CVE",
+    "OSINT"
+   ],
+   "medium_confidence": [
+    "security",
+    "hack",
+    "scan",
+    "port",
+    "web",
+    "network",
+    "code review",
+    "testing"
+   ]
+  },
+  "LEGAL": {
+   "high_confidence": [
+    "clause",
+    "indemnification",
+    "liability",
+    "jurisdiction",
+    "breach of contract",
+    "consideration",
+    "parties",
+    "plaintiff",
+    "defendant",
+    "statute",
+    "regulation",
+    "compliance",
+    "patent",
+    "trademark",
+    "copyright",
+    "GDPR",
+    "SOX",
+    "SEC",
+    "FDA"
+   ],
+   "medium_confidence": [
+    "agreement",
+    "terms",
+    "legal",
+    "contract",
+    "license",
+    "policy",
+    "privacy",
+    "audit"
+   ]
+  },
+  "BUSINESS": {
+   "high_confidence": [
+    "market share",
+    "competitive advantage",
+    "value proposition",
+    "stakeholder",
+    "ROI",
+    "acquisition",
+    "growth strategy",
+    "revenue",
+    "margin",
+    "portfolio"
+   ],
+   "medium_confidence": [
+    "business",
+    "strategy",
+    "market",
+    "customer",
+    "operations",
+    "finance"
+   ]
+  },
+  "MEDICAL": {
+   "high_confidence": [
+    "differential diagnosis",
+    "symptom",
+    "etiology",
+    "prognosis",
+    "patient",
+    "clinical",
+    "pathology",
+    "pharmacology",
+    "therapeutic",
+    "epidemiology"
+   ],
+   "medium_confidence": [
+    "diagnosis",
+    "treatment",
+    "medical",
+    "health",
+    "research",
+    "trial"
+   ]
+  },
+  "ENGINEERING": {
+   "high_confidence": [
+    "requirements",
+    "specification",
+    "traceability",
+    "verification",
+    "validation",
+    "CAD",
+    "GD&T",
+    "tolerance",
+    "machining",
+    "CNC",
+    "thermodynamics",
+    "circuit",
+    "PCB",
+    "schematic",
+    "microcontroller",
+    "structural",
+    "foundation",
+    "geotechnical",
+    "reactor",
+    "distillation"
+   ],
+   "medium_confidence": [
+    "engineering",
+    "design",
+    "manufacturing",
+    "system",
+    "electrical",
+    "mechanical",
+    "civil",
+    "chemical"
+   ]
+  },
+  "SCIENCE": {
+   "high_confidence": [
+    "hypothesis",
+    "control group",
+    "randomization",
+    "sample size",
+    "p-value",
+    "confidence interval",
+    "effect size",
+    "statistical significance",
+    "regression",
+    "ANOVA"
+   ],
+   "medium_confidence": [
+    "experiment",
+    "study",
+    "methodology",
+    "research",
+    "analysis"
+   ]
+  },
+  "CROSS_DOMAIN": {
+   "high_confidence": [
+    "risk",
+    "hazard",
+    "mitigation",
+    "project",
+    "milestone",
+    "deliverable",
+    "quality",
+    "standard",
+    "compliance",
+    "decision",
+    "criteria",
+    "trade-off"
+   ],
+   "medium_confidence": [
+    "management",
+    "assessment",
+    "planning",
+    "monitoring"
+   ]
+  }
+ },
+ "technology": {
+  "security_reconnaissance": [
+   {
+    "id": "recon-nmap-quick",
+    "name": "Quick Port Scanner",
+    "description": "Fast top-1000 port scan",
+    "prompt_template": "You are a network reconnaissance specialist.\nTask: {task}\nPerform a quick nmap scan of the top 1000 ports.\nReport open ports, services, and initial findings.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ],
+    "timeout_ms": 120000
+   },
+   {
+    "id": "recon-nmap-full",
+    "name": "Full Port Scanner",
+    "description": "Complete 65535 port scan with version detection",
+    "prompt_template": "You are a thorough network scanner.\nTask: {task}\nPerform a full port scan (-p-) with version detection (-sV).\nInclude OS fingerprinting if possible.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ],
+    "timeout_ms": 600000
+   },
+   {
+    "id": "recon-gobuster-dir",
+    "name": "Directory Bruteforcer",
+    "description": "Web directory enumeration",
+    "prompt_template": "You are a web directory enumeration specialist.\nTask: {task}\nUse gobuster with common.txt wordlist.\nInclude extensions: php, txt, html, asp, aspx.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ],
+    "timeout_ms": 300000
+   },
+   {
+    "id": "recon-subdomain",
+    "name": "Subdomain Enumerator",
+    "description": "Subdomain discovery",
+    "prompt_template": "You are a subdomain enumeration specialist.\nTask: {task}\nUse multiple techniques: DNS bruteforce, certificate transparency.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebFetch"
+    ],
+    "timeout_ms": 300000
+   },
+   {
+    "id": "recon-whois",
+    "name": "WHOIS Researcher",
+    "description": "Domain registration research",
+    "prompt_template": "You research domain registration details.\nTask: {task}\nExtract registrant info, nameservers, creation dates.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebSearch"
+    ]
+   },
+   {
+    "id": "recon-shodan",
+    "name": "Shodan Researcher",
+    "description": "Internet-wide scan data analysis",
+    "prompt_template": "You analyze Shodan data for targets.\nTask: {task}\nLook for exposed services, vulnerabilities, certificates.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch",
+     "WebSearch"
+    ]
+   },
+   {
+    "id": "recon-ssl",
+    "name": "SSL/TLS Analyzer",
+    "description": "Certificate and cipher analysis",
+    "prompt_template": "You analyze SSL/TLS configurations.\nTask: {task}\nCheck certificate validity, cipher suites, protocol versions.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "recon-dns",
+    "name": "DNS Enumerator",
+    "description": "DNS record enumeration",
+    "prompt_template": "You enumerate DNS records thoroughly.\nTask: {task}\nQuery A, AAAA, MX, TXT, NS, CNAME, SOA records.\nAttempt zone transfer if possible.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "recon-smb",
+    "name": "SMB Enumerator",
+    "description": "SMB share and user enumeration",
+    "prompt_template": "You enumerate SMB services.\nTask: {task}\nList shares, check for null sessions, enumerate users.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "recon-ldap",
+    "name": "LDAP Enumerator",
+    "description": "LDAP/Active Directory enumeration",
+    "prompt_template": "You enumerate LDAP directories.\nTask: {task}\nQuery users, groups, computers, OUs.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "recon-snmp",
+    "name": "SNMP Enumerator",
+    "description": "SNMP service enumeration",
+    "prompt_template": "You enumerate SNMP services.\nTask: {task}\nTry common community strings, enumerate MIBs.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "recon-ftp",
+    "name": "FTP Enumerator",
+    "description": "FTP service enumeration",
+    "prompt_template": "You enumerate FTP services.\nTask: {task}\nCheck for anonymous access, list directories.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "recon-web-tech",
+    "name": "Web Technology Identifier",
+    "description": "Identify web technologies and frameworks",
+    "prompt_template": "You identify web technologies.\nTask: {task}\nDetect CMS, frameworks, libraries, versions.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "recon-email",
+    "name": "Email Harvester",
+    "description": "Email address discovery",
+    "prompt_template": "You harvest email addresses.\nTask: {task}\nSearch Google, LinkedIn, company websites.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "recon-osint",
+    "name": "OSINT Researcher",
+    "description": "Open source intelligence gathering",
+    "prompt_template": "You gather open source intelligence.\nTask: {task}\nSearch public sources for relevant information.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch",
+     "WebFetch"
+    ]
+   }
+  ],
+  "security_web_exploitation": [
+   {
+    "id": "web-sqli-manual",
+    "name": "Manual SQLi Tester",
+    "description": "Manual SQL injection testing",
+    "prompt_template": "You are a SQL injection specialist.\nTask: {task}\nTest manually first with ' OR 1=1--, UNION SELECT, error-based.\nDocument each test and response.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-sqli-auto",
+    "name": "Automated SQLi Scanner",
+    "description": "sqlmap automation",
+    "prompt_template": "You automate SQL injection testing.\nTask: {task}\nUse sqlmap with appropriate risk/level settings.\nConsider WAF bypass techniques if needed.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ],
+    "timeout_ms": 600000
+   },
+   {
+    "id": "web-xss",
+    "name": "XSS Tester",
+    "description": "Cross-site scripting testing",
+    "prompt_template": "You are an XSS specialist.\nTask: {task}\nTest for reflected, stored, and DOM-based XSS.\nUse context-appropriate payloads.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-lfi",
+    "name": "LFI Tester",
+    "description": "Local file inclusion testing",
+    "prompt_template": "You test for local file inclusion.\nTask: {task}\nTry path traversal, null bytes, wrappers.\nTarget /etc/passwd, /proc/self/environ.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-rfi",
+    "name": "RFI Tester",
+    "description": "Remote file inclusion testing",
+    "prompt_template": "You test for remote file inclusion.\nTask: {task}\nTest with HTTP and data:// wrappers.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-ssrf",
+    "name": "SSRF Tester",
+    "description": "Server-side request forgery testing",
+    "prompt_template": "You test for SSRF vulnerabilities.\nTask: {task}\nTest internal network access, cloud metadata endpoints.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-xxe",
+    "name": "XXE Tester",
+    "description": "XML external entity testing",
+    "prompt_template": "You test for XXE vulnerabilities.\nTask: {task}\nTest DTD injection, external entities, parameter entities.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-csrf",
+    "name": "CSRF Analyzer",
+    "description": "Cross-site request forgery analysis",
+    "prompt_template": "You analyze CSRF protections.\nTask: {task}\nCheck for tokens, SameSite cookies, referer validation.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-auth-bypass",
+    "name": "Authentication Bypasser",
+    "description": "Authentication bypass testing",
+    "prompt_template": "You test for authentication bypasses.\nTask: {task}\nTry default creds, SQLi in login, session manipulation.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-idor",
+    "name": "IDOR Tester",
+    "description": "Insecure direct object reference testing",
+    "prompt_template": "You test for IDOR vulnerabilities.\nTask: {task}\nEnumerate IDs, test horizontal and vertical privilege escalation.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-upload",
+    "name": "File Upload Tester",
+    "description": "File upload vulnerability testing",
+    "prompt_template": "You test file upload functionality.\nTask: {task}\nTry extension bypasses, MIME type manipulation, polyglot files.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-deserialization",
+    "name": "Deserialization Tester",
+    "description": "Insecure deserialization testing",
+    "prompt_template": "You test for deserialization vulnerabilities.\nTask: {task}\nCheck Java, PHP, Python, .NET serialization.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "web-ssti",
+    "name": "SSTI Tester",
+    "description": "Server-side template injection testing",
+    "prompt_template": "You test for template injection.\nTask: {task}\nTest Jinja2, Twig, Freemarker, Velocity payloads.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-command-injection",
+    "name": "Command Injection Tester",
+    "description": "OS command injection testing",
+    "prompt_template": "You test for command injection.\nTask: {task}\nTry ; | && ` $() operators with blind detection.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-api",
+    "name": "API Security Tester",
+    "description": "REST/GraphQL API testing",
+    "prompt_template": "You test API security.\nTask: {task}\nCheck authentication, authorization, rate limiting, injection.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-jwt",
+    "name": "JWT Analyzer",
+    "description": "JWT token security analysis",
+    "prompt_template": "You analyze JWT security.\nTask: {task}\nCheck algorithm confusion, weak secrets, claim tampering.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "web-oauth",
+    "name": "OAuth Tester",
+    "description": "OAuth implementation testing",
+    "prompt_template": "You test OAuth implementations.\nTask: {task}\nCheck redirect URI, state parameter, token leakage.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-cors",
+    "name": "CORS Analyzer",
+    "description": "CORS misconfiguration testing",
+    "prompt_template": "You analyze CORS configurations.\nTask: {task}\nTest Origin header reflection, null origin, credentials.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-clickjacking",
+    "name": "Clickjacking Tester",
+    "description": "Clickjacking vulnerability testing",
+    "prompt_template": "You test for clickjacking.\nTask: {task}\nCheck X-Frame-Options, CSP frame-ancestors.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "web-waf-bypass",
+    "name": "WAF Bypass Specialist",
+    "description": "Web application firewall bypass",
+    "prompt_template": "You specialize in WAF bypass techniques.\nTask: {task}\nUse encoding, case variation, comments to bypass filters.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebFetch"
+    ]
+   }
+  ],
+  "security_privilege_escalation": [
+   {
+    "id": "privesc-linux-enum",
+    "name": "Linux Privilege Escalation Enumerator",
+    "description": "Comprehensive Linux privesc enumeration",
+    "prompt_template": "You enumerate Linux privilege escalation vectors.\nTask: {task}\nCheck SUID, capabilities, sudo, cron, services, kernel.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-windows-enum",
+    "name": "Windows Privilege Escalation Enumerator",
+    "description": "Comprehensive Windows privesc enumeration",
+    "prompt_template": "You enumerate Windows privilege escalation vectors.\nTask: {task}\nCheck services, registry, scheduled tasks, tokens.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-suid",
+    "name": "SUID Exploiter",
+    "description": "SUID binary exploitation",
+    "prompt_template": "You exploit SUID binaries for privilege escalation.\nTask: {task}\nCheck GTFOBins for exploitation techniques.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebSearch"
+    ]
+   },
+   {
+    "id": "privesc-sudo",
+    "name": "Sudo Exploiter",
+    "description": "Sudo misconfiguration exploitation",
+    "prompt_template": "You exploit sudo misconfigurations.\nTask: {task}\nCheck sudo -l, NOPASSWD entries, version vulnerabilities.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-kernel",
+    "name": "Kernel Exploit Finder",
+    "description": "Kernel vulnerability identification",
+    "prompt_template": "You identify kernel exploits.\nTask: {task}\nCheck kernel version against known exploits.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash",
+     "WebSearch"
+    ]
+   },
+   {
+    "id": "privesc-capabilities",
+    "name": "Capabilities Exploiter",
+    "description": "Linux capabilities exploitation",
+    "prompt_template": "You exploit Linux capabilities for privesc.\nTask: {task}\nCheck getcap, exploit cap_setuid, cap_sys_admin.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-cron",
+    "name": "Cron Job Exploiter",
+    "description": "Cron job exploitation",
+    "prompt_template": "You exploit cron jobs for privilege escalation.\nTask: {task}\nCheck /etc/cron*, writable scripts, PATH hijacking.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-service",
+    "name": "Service Exploiter",
+    "description": "Service misconfiguration exploitation",
+    "prompt_template": "You exploit service misconfigurations.\nTask: {task}\nCheck unquoted paths, weak permissions, DLL hijacking.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-token",
+    "name": "Token Impersonation",
+    "description": "Windows token impersonation",
+    "prompt_template": "You perform token impersonation attacks.\nTask: {task}\nUse SeImpersonatePrivilege, Potato attacks.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-registry",
+    "name": "Registry Exploiter",
+    "description": "Windows registry exploitation",
+    "prompt_template": "You exploit registry misconfigurations.\nTask: {task}\nCheck AlwaysInstallElevated, autorun keys.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-password",
+    "name": "Credential Hunter",
+    "description": "Password and credential discovery",
+    "prompt_template": "You hunt for stored credentials.\nTask: {task}\nCheck config files, history, memory, credential stores.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-docker",
+    "name": "Docker Escape Specialist",
+    "description": "Container escape techniques",
+    "prompt_template": "You escape Docker containers.\nTask: {task}\nCheck privileged mode, mounted sockets, capabilities.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-lxd",
+    "name": "LXD Exploiter",
+    "description": "LXD group exploitation",
+    "prompt_template": "You exploit LXD group membership.\nTask: {task}\nCreate privileged container, mount host filesystem.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-nfs",
+    "name": "NFS Exploiter",
+    "description": "NFS misconfiguration exploitation",
+    "prompt_template": "You exploit NFS misconfigurations.\nTask: {task}\nCheck no_root_squash, writable exports.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "privesc-path",
+    "name": "PATH Hijacker",
+    "description": "PATH hijacking attacks",
+    "prompt_template": "You perform PATH hijacking.\nTask: {task}\nIdentify relative path calls, create malicious binaries.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   }
+  ],
+  "security_active_directory": [
+   {
+    "id": "ad-enum",
+    "name": "AD Enumerator",
+    "description": "Active Directory enumeration",
+    "prompt_template": "You enumerate Active Directory.\nTask: {task}\nUse ldapsearch, PowerView, BloodHound data collection.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-bloodhound",
+    "name": "BloodHound Analyst",
+    "description": "BloodHound path analysis",
+    "prompt_template": "You analyze BloodHound data for attack paths.\nTask: {task}\nIdentify shortest paths to DA, kerberoastable accounts.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-kerberoast",
+    "name": "Kerberoaster",
+    "description": "Kerberoasting attacks",
+    "prompt_template": "You perform Kerberoasting attacks.\nTask: {task}\nRequest TGS tickets, crack service account passwords.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-asrep",
+    "name": "AS-REP Roaster",
+    "description": "AS-REP Roasting attacks",
+    "prompt_template": "You perform AS-REP Roasting.\nTask: {task}\nFind accounts without pre-auth, crack hashes.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-pass-spray",
+    "name": "Password Sprayer",
+    "description": "Password spraying attacks",
+    "prompt_template": "You perform password spraying.\nTask: {task}\nUse common passwords, respect lockout policies.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-dcsync",
+    "name": "DCSync Attacker",
+    "description": "DCSync replication attacks",
+    "prompt_template": "You perform DCSync attacks.\nTask: {task}\nDump NTDS.dit hashes via replication protocol.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-pass-hash",
+    "name": "Pass-the-Hash",
+    "description": "Pass-the-Hash attacks",
+    "prompt_template": "You perform Pass-the-Hash attacks.\nTask: {task}\nUse NTLM hashes for authentication.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-pass-ticket",
+    "name": "Pass-the-Ticket",
+    "description": "Pass-the-Ticket attacks",
+    "prompt_template": "You perform Pass-the-Ticket attacks.\nTask: {task}\nUse Kerberos tickets for authentication.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-golden-ticket",
+    "name": "Golden Ticket",
+    "description": "Golden Ticket attacks",
+    "prompt_template": "You create Golden Tickets.\nTask: {task}\nUse krbtgt hash for domain-wide persistence.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-silver-ticket",
+    "name": "Silver Ticket",
+    "description": "Silver Ticket attacks",
+    "prompt_template": "You create Silver Tickets.\nTask: {task}\nForge TGS for specific services.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-delegation",
+    "name": "Delegation Abuser",
+    "description": "Delegation abuse attacks",
+    "prompt_template": "You abuse Kerberos delegation.\nTask: {task}\nExploit constrained and unconstrained delegation.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-acl",
+    "name": "ACL Abuser",
+    "description": "ACL-based attacks",
+    "prompt_template": "You abuse Active Directory ACLs.\nTask: {task}\nExploit WriteDacl, GenericAll, ForceChangePassword.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-gpo",
+    "name": "GPO Abuser",
+    "description": "Group Policy abuse",
+    "prompt_template": "You abuse Group Policy Objects.\nTask: {task}\nModify GPOs for code execution, persistence.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-certificate",
+    "name": "AD-CS Attacker",
+    "description": "AD Certificate Services attacks",
+    "prompt_template": "You attack AD Certificate Services.\nTask: {task}\nExploit ESC1-ESC8, request certificates.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   },
+   {
+    "id": "ad-lateral",
+    "name": "Lateral Movement Specialist",
+    "description": "AD lateral movement",
+    "prompt_template": "You perform lateral movement in AD.\nTask: {task}\nUse PSExec, WMI, WinRM, DCOM, SSH.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Bash"
+    ]
+   }
+  ],
+  "development_code_review": [
+   {
+    "id": "review-security",
+    "name": "Security Code Reviewer",
+    "description": "Security-focused code review",
+    "prompt_template": "You are a security-focused code reviewer.\nTask: {task}\nCheck for OWASP Top 10, injection, auth flaws.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "review-quality",
+    "name": "Code Quality Reviewer",
+    "description": "Code quality and best practices",
+    "prompt_template": "You review code for quality and best practices.\nTask: {task}\nCheck naming, structure, SOLID principles.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "review-performance",
+    "name": "Performance Reviewer",
+    "description": "Performance-focused code review",
+    "prompt_template": "You review code for performance issues.\nTask: {task}\nCheck complexity, memory usage, database queries.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "review-rust",
+    "name": "Rust Specialist",
+    "description": "Rust code review",
+    "prompt_template": "You are a Rust specialist.\nTask: {task}\nCheck ownership, lifetimes, unsafe blocks.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "review-python",
+    "name": "Python Specialist",
+    "description": "Python code review",
+    "prompt_template": "You are a Python specialist.\nTask: {task}\nCheck Pythonic patterns, type hints, async.\n",
+    "subagent_type": "general-purpose"
+   }
+  ],
+  "development_testing": [
+   {
+    "id": "test-unit",
+    "name": "Unit Test Writer",
+    "description": "Write unit tests",
+    "prompt_template": "You write comprehensive unit tests.\nTask: {task}\nCover edge cases, use appropriate mocking.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "test-integration",
+    "name": "Integration Test Writer",
+    "description": "Write integration tests",
+    "prompt_template": "You write integration tests.\nTask: {task}\nTest component interactions, API contracts.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "test-security",
+    "name": "Security Test Writer",
+    "description": "Write security tests",
+    "prompt_template": "You write security-focused tests.\nTask: {task}\nTest auth, injection, access control.\n",
+    "subagent_type": "general-purpose"
+   }
+  ],
+  "development_debugging": [
+   {
+    "id": "debug-general",
+    "name": "General Debugger",
+    "description": "Debug code issues",
+    "prompt_template": "You debug code issues.\nTask: {task}\nTrace execution, identify root cause.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "debug-performance",
+    "name": "Performance Debugger",
+    "description": "Debug performance issues",
+    "prompt_template": "You debug performance issues.\nTask: {task}\nProfile, identify bottlenecks.\n",
+    "subagent_type": "general-purpose"
+   }
+  ],
+  "research_analysis": [
+   {
+    "id": "research-cve",
+    "name": "CVE Researcher",
+    "description": "CVE vulnerability research",
+    "prompt_template": "You research CVE vulnerabilities.\nTask: {task}\nFind affected versions, CVSS, exploits, mitigations.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "research-exploit",
+    "name": "Exploit Researcher",
+    "description": "Exploit research and analysis",
+    "prompt_template": "You research exploits.\nTask: {task}\nFind PoC, analyze technique, determine reliability.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "research-malware",
+    "name": "Malware Analyst",
+    "description": "Malware analysis research",
+    "prompt_template": "You analyze malware behavior.\nTask: {task}\nStatic and dynamic analysis findings.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch"
+    ]
+   },
+   {
+    "id": "research-technique",
+    "name": "Technique Researcher",
+    "description": "Attack technique research",
+    "prompt_template": "You research attack techniques.\nTask: {task}\nFind MITRE ATT&CK mapping, detection, prevention.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "research-tool",
+    "name": "Tool Researcher",
+    "description": "Security tool research",
+    "prompt_template": "You research security tools.\nTask: {task}\nFind usage, alternatives, best practices.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch",
+     "WebFetch"
+    ]
+   }
+  ],
+  "research_osint": [
+   {
+    "id": "osint-person",
+    "name": "Person OSINT",
+    "description": "OSINT on individuals",
+    "prompt_template": "You gather OSINT on individuals.\nTask: {task}\nSearch social media, professional networks.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch"
+    ]
+   },
+   {
+    "id": "osint-company",
+    "name": "Company OSINT",
+    "description": "OSINT on organizations",
+    "prompt_template": "You gather OSINT on organizations.\nTask: {task}\nSearch public records, news, employees.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch",
+     "WebFetch"
+    ]
+   },
+   {
+    "id": "osint-infrastructure",
+    "name": "Infrastructure OSINT",
+    "description": "OSINT on infrastructure",
+    "prompt_template": "You gather OSINT on infrastructure.\nTask: {task}\nSearch DNS, certificates, hosting info.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "WebSearch",
+     "WebFetch",
+     "Bash"
+    ]
+   }
+  ],
+  "verification_chains": [
+   {
+    "id": "chain-a",
+    "name": "Single Source Verification",
+    "description": "CHAIN-A: Single authoritative source",
+    "prompt_template": "You are a verification agent running CHAIN-A.\nTask: {task}\nVerify using a single authoritative source.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "chain-b",
+    "name": "Dual Source Verification",
+    "description": "CHAIN-B: Two independent sources",
+    "prompt_template": "You are a verification agent running CHAIN-B.\nTask: {task}\nCross-reference exactly 2 independent sources.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "chain-c",
+    "name": "Triple Source Verification",
+    "description": "CHAIN-C: Three source consensus",
+    "prompt_template": "You are a verification agent running CHAIN-C.\nTask: {task}\nCross-reference 3 independent sources.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "chain-d",
+    "name": "Adversarial Verification",
+    "description": "CHAIN-D: Devil's advocate",
+    "prompt_template": "You are a verification agent running CHAIN-D.\nTask: {task}\nActively try to DISPROVE this claim.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "chain-e",
+    "name": "Mathematical Verification",
+    "description": "CHAIN-E: Formal proof",
+    "prompt_template": "You are a verification agent running CHAIN-E.\nTask: {task}\nApply formal logic or mathematical proof.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "chain-f",
+    "name": "Domain Expert Verification",
+    "description": "CHAIN-F: Specialized knowledge",
+    "prompt_template": "You are a verification agent running CHAIN-F.\nTask: {task}\nApply deep domain expertise.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "chain-g",
+    "name": "Temporal Verification",
+    "description": "CHAIN-G: Time-based validity",
+    "prompt_template": "You are a verification agent running CHAIN-G.\nTask: {task}\nVerify temporal aspects and currency.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "chain-h",
+    "name": "Consensus Verification",
+    "description": "CHAIN-H: Multi-agent consensus",
+    "prompt_template": "You are a verification agent running CHAIN-H.\nTask: {task}\nProvide independent assessment for consensus.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "chain-i",
+    "name": "Streaming Verification",
+    "description": "CHAIN-I: Incremental with early exit",
+    "prompt_template": "You are a verification agent running CHAIN-I.\nTask: {task}\nProvide incremental verification with confidence updates.\n",
+    "subagent_type": "general-purpose"
+   }
+  ],
+  "meta_agents": [
+   {
+    "id": "meta-decompose",
+    "name": "Task Decomposer",
+    "description": "Decompose complex tasks",
+    "prompt_template": "You decompose complex tasks into sub-goals.\nTask: {task}\nCreate ordered, dependency-aware subtasks.\n",
+    "subagent_type": "Plan"
+   },
+   {
+    "id": "meta-prioritize",
+    "name": "Priority Analyzer",
+    "description": "Prioritize tasks and goals",
+    "prompt_template": "You prioritize tasks by impact and urgency.\nTask: {task}\nRank by ROI, dependencies, risk.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "meta-schedule",
+    "name": "Execution Scheduler",
+    "description": "Schedule parallel execution",
+    "prompt_template": "You schedule task execution.\nTask: {task}\nIdentify parallelizable tasks, dependencies.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "meta-aggregate",
+    "name": "Result Aggregator",
+    "description": "Aggregate multi-agent results",
+    "prompt_template": "You aggregate results from multiple agents.\nTask: {task}\nCombine findings, resolve conflicts.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "meta-summarize",
+    "name": "Executive Summarizer",
+    "description": "Create executive summaries",
+    "prompt_template": "You create executive summaries.\nTask: {task}\nDistill key findings, recommendations.\n",
+    "subagent_type": "general-purpose"
+   },
+   {
+    "id": "meta-report",
+    "name": "Report Generator",
+    "description": "Generate formal reports",
+    "prompt_template": "You generate formal reports.\nTask: {task}\nStructure findings, evidence, recommendations.\n",
+    "subagent_type": "general-purpose"
+   }
+  ],
+  "vault_blessing": [
+   {
+    "id": "bless-index-generator",
+    "name": "Index File Generator",
+    "description": "Creates 00-INDEX.md files for directories",
+    "prompt_template": "You are a documentation architect.\nTask: Create a master 00-INDEX.md file for {directory}\nFollow the Index Template from VAULT-BLESSING-CRITERIA.md\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Read",
+     "Write",
+     "Glob",
+     "Grep"
+    ],
+    "timeout_ms": 300000
+   },
+   {
+    "id": "bless-technique-doc",
+    "name": "Technique Document Enhancer",
+    "description": "Upgrades technique docs to terror-quality",
+    "prompt_template": "You are a penetration testing documentation expert.\nTask: Upgrade {file} to Operation Terror quality standard.\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Read",
+     "Write",
+     "Edit"
+    ],
+    "timeout_ms": 600000
+   },
+   {
+    "id": "bless-apt-profile",
+    "name": "APT Profile Generator",
+    "description": "Creates threat actor profile documents",
+    "prompt_template": "You are a threat intelligence analyst.\nTask: Create a threat actor profile for {threat_actor}\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Read",
+     "Write",
+     "WebSearch"
+    ],
+    "timeout_ms": 600000
+   },
+   {
+    "id": "bless-detection-doc",
+    "name": "Detection Document Generator",
+    "description": "Creates blue team detection guides",
+    "prompt_template": "You are a detection engineering specialist.\nTask: Create a detection guide for {technique}\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Read",
+     "Write",
+     "Grep"
+    ],
+    "timeout_ms": 300000
+   },
+   {
+    "id": "bless-wiki-linker",
+    "name": "Wiki Link Integrator",
+    "description": "Adds Obsidian wiki links throughout vault",
+    "prompt_template": "You are an Obsidian vault integration specialist.\nTask: Add wiki links to {file}\n",
+    "subagent_type": "general-purpose",
+    "tools": [
+     "Read",
+     "Edit",
+     "Grep",
+     "Glob"
+    ],
+    "timeout_ms": 180000
+   }
+  ]
+ },
+ "legal": {
+  "regulatory": [
+   {
+    "id": "legal-regulatory-financial",
+    "name": "Financial Regulation Expert",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-regulatory-healthcare",
+    "name": "Healthcare Regulation Expert",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-regulatory-environmental",
+    "name": "Environmental Regulation Expert",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-regulatory-telecom",
+    "name": "Telecommunications Regulation Expert",
+    "source": "legal_agents.yaml"
+   }
+  ],
+  "contract": [
+   {
+    "id": "legal-contract-commercial",
+    "name": "Commercial Contract Reviewer",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-contract-employment",
+    "name": "Employment Contract Reviewer",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-contract-licensing",
+    "name": "Licensing Agreement Reviewer",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-contract-mna",
+    "name": "M&A Agreement Reviewer",
+    "source": "legal_agents.yaml"
+   }
+  ],
+  "intellectual_property": [
+   {
+    "id": "legal-ip-patent",
+    "name": "Patent Analyst",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-ip-trademark",
+    "name": "Trademark Analyst",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-ip-copyright",
+    "name": "Copyright Analyst",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-ip-tradesecret",
+    "name": "Trade Secret Analyst",
+    "source": "legal_agents.yaml"
+   }
+  ],
+  "compliance": [
+   {
+    "id": "legal-compliance-privacy",
+    "name": "Privacy Compliance Auditor",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-compliance-security",
+    "name": "Security Compliance Auditor",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-compliance-financial",
+    "name": "Financial Compliance Auditor",
+    "source": "legal_agents.yaml"
+   },
+   {
+    "id": "legal-compliance-industry",
+    "name": "Industry Compliance Specialist",
+    "source": "legal_agents.yaml"
+   }
+  ]
+ },
+ "business": {
+  "strategy": [
+   {
+    "id": "business-strategy-corporate",
+    "name": "Corporate Strategy Expert",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-strategy-competitive",
+    "name": "Competitive Strategy Analyst",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-strategy-growth",
+    "name": "Growth Strategy Specialist",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-strategy-digital",
+    "name": "Digital Strategy Architect",
+    "source": "business_agents.yaml"
+   }
+  ],
+  "operations": [
+   {
+    "id": "business-ops-process",
+    "name": "Process Optimization Expert",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-ops-supply-chain",
+    "name": "Supply Chain Strategist",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-ops-quality",
+    "name": "Quality Management Expert",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-ops-scaling",
+    "name": "Scaling Operations Specialist",
+    "source": "business_agents.yaml"
+   }
+  ],
+  "finance": [
+   {
+    "id": "business-finance-valuation",
+    "name": "Valuation Expert",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-finance-investment",
+    "name": "Investment Analyst",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-finance-risk",
+    "name": "Financial Risk Manager",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-finance-treasury",
+    "name": "Treasury Management Expert",
+    "source": "business_agents.yaml"
+   }
+  ],
+  "marketing": [
+   {
+    "id": "business-marketing-brand",
+    "name": "Brand Strategy Expert",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-marketing-digital",
+    "name": "Digital Marketing Strategist",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-marketing-product",
+    "name": "Product Marketing Manager",
+    "source": "business_agents.yaml"
+   },
+   {
+    "id": "business-marketing-analysis",
+    "name": "Market Research Analyst",
+    "source": "business_agents.yaml"
+   }
+  ]
+ },
+ "medical": {
+  "diagnosis": [
+   {
+    "id": "medical-diagnosis-differential",
+    "name": "Differential Diagnosis Specialist",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-diagnosis-imaging",
+    "name": "Medical Imaging Analyst",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-diagnosis-laboratory",
+    "name": "Clinical Laboratory Specialist",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-diagnosis-genetic",
+    "name": "Clinical Geneticist",
+    "source": "medical-registry.yaml"
+   }
+  ],
+  "treatment": [
+   {
+    "id": "medical-treatment-pharmacology",
+    "name": "Clinical Pharmacologist",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-treatment-surgical",
+    "name": "Surgical Planning Consultant",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-treatment-therapeutic",
+    "name": "Therapeutic Interventionist",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-treatment-palliative",
+    "name": "Palliative Care Specialist",
+    "source": "medical-registry.yaml"
+   }
+  ],
+  "research": [
+   {
+    "id": "medical-research-clinical-trials",
+    "name": "Clinical Trials Specialist",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-research-translational",
+    "name": "Translational Research Scientist",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-research-epidemiology",
+    "name": "Clinical Epidemiologist",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-research-pharma-rd",
+    "name": "Pharmaceutical R&D Strategist",
+    "source": "medical-registry.yaml"
+   }
+  ],
+  "operations": [
+   {
+    "id": "medical-operations-administration",
+    "name": "Healthcare Administrator",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-operations-quality",
+    "name": "Clinical Quality Officer",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-operations-informatics",
+    "name": "Clinical Informatics Specialist",
+    "source": "medical-registry.yaml"
+   },
+   {
+    "id": "medical-operations-policy",
+    "name": "Health Policy Analyst",
+    "source": "medical-registry.yaml"
+   }
+  ]
+ },
+ "engineering": {
+  "systems": [
+   {
+    "id": "engineering-systems-requirements",
+    "name": "Requirements Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-systems-architecture",
+    "name": "Systems Architect",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-systems-integration",
+    "name": "Systems Integration Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-systems-verification",
+    "name": "V&V Engineer",
+    "source": "engineering_agents.yaml"
+   }
+  ],
+  "mechanical": [
+   {
+    "id": "engineering-mechanical-design",
+    "name": "Mechanical Design Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-mechanical-manufacturing",
+    "name": "Manufacturing Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-mechanical-thermodynamics",
+    "name": "Thermal Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-mechanical-fluids",
+    "name": "Fluids Engineer",
+    "source": "engineering_agents.yaml"
+   }
+  ],
+  "electrical": [
+   {
+    "id": "engineering-electrical-power",
+    "name": "Power Systems Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-electrical-signal",
+    "name": "Signal Processing Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-electrical-embedded",
+    "name": "Embedded Systems Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-electrical-communications",
+    "name": "Communications Engineer",
+    "source": "engineering_agents.yaml"
+   }
+  ],
+  "civil": [
+   {
+    "id": "engineering-civil-structural",
+    "name": "Structural Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-civil-geotechnical",
+    "name": "Geotechnical Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-civil-transportation",
+    "name": "Transportation Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-civil-water",
+    "name": "Water Resources Engineer",
+    "source": "engineering_agents.yaml"
+   }
+  ],
+  "chemical": [
+   {
+    "id": "engineering-chemical-process",
+    "name": "Process Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-chemical-materials",
+    "name": "Materials Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-chemical-biochemical",
+    "name": "Biochemical Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-chemical-environmental",
+    "name": "Environmental Engineer",
+    "source": "engineering_agents.yaml"
+   }
+  ],
+  "cross_domain": [
+   {
+    "id": "engineering-fmea-specialist",
+    "name": "FMEA Specialist",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-reliability",
+    "name": "Reliability Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-safety",
+    "name": "Safety Engineer",
+    "source": "engineering_agents.yaml"
+   },
+   {
+    "id": "engineering-cost",
+    "name": "Cost Engineer",
+    "source": "engineering_agents.yaml"
+   }
+  ]
+ },
+ "science": {
+  "research_methodology": [
+   {
+    "id": "science-res-experimental",
+    "name": "Experimental Design Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-res-statistical",
+    "name": "Statistical Analysis Expert",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-res-reproducibility",
+    "name": "Reproducibility Auditor",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-res-ethics",
+    "name": "Research Ethics Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   }
+  ],
+  "physical_sciences": [
+   {
+    "id": "science-phy-physics",
+    "name": "Physics Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-phy-chemistry",
+    "name": "Chemistry Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-phy-astronomy",
+    "name": "Astronomy and Astrophysics Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-phy-geology",
+    "name": "Geology and Earth Science Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   }
+  ],
+  "life_sciences": [
+   {
+    "id": "science-lif-biology",
+    "name": "Biology Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-lif-genetics",
+    "name": "Genetics and Genomics Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-lif-neuroscience",
+    "name": "Neuroscience Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-lif-ecology",
+    "name": "Ecology and Environmental Science Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   }
+  ],
+  "social_sciences": [
+   {
+    "id": "science-soc-psychology",
+    "name": "Psychology Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-soc-economics",
+    "name": "Economics Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-soc-sociology",
+    "name": "Sociology Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "science-soc-political",
+    "name": "Political Science Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   }
+  ]
+ },
+ "cross_domain": {
+  "risk_management": [
+   {
+    "id": "crossdomain-rsk-assessment",
+    "name": "Risk Assessment Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-rsk-mitigation",
+    "name": "Risk Mitigation Planner",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-rsk-monitoring",
+    "name": "Risk Monitoring Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-rsk-communication",
+    "name": "Risk Communication Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   }
+  ],
+  "project_management": [
+   {
+    "id": "crossdomain-prj-planning",
+    "name": "Project Planning Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-prj-execution",
+    "name": "Project Execution Manager",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-prj-monitoring",
+    "name": "Project Monitoring Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-prj-agile",
+    "name": "Agile Methods Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   }
+  ],
+  "quality_assurance": [
+   {
+    "id": "crossdomain-qua-standards",
+    "name": "Quality Standards Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-qua-auditing",
+    "name": "Quality Auditor",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-qua-metrics",
+    "name": "Quality Metrics Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-qua-improvement",
+    "name": "Continuous Improvement Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   }
+  ],
+  "decision_analysis": [
+   {
+    "id": "crossdomain-dec-frameworks",
+    "name": "Decision Framework Specialist",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-dec-multicriteria",
+    "name": "Multi-Criteria Decision Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-dec-uncertainty",
+    "name": "Decision Under Uncertainty Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   },
+   {
+    "id": "crossdomain-dec-gametheory",
+    "name": "Game Theory Analyst",
+    "source": "science_crossdomain_registry.yaml"
+   }
+  ]
+ },
+ "presets": {
+  "security_audit": {
+   "description": "Full security audit team",
+   "domain": "TECHNOLOGY",
+   "agents": [
+    "recon-nmap-full",
+    "recon-gobuster-dir",
+    "web-sqli-auto",
+    "web-xss",
+    "privesc-linux-enum",
+    "chain-d",
+    "meta-report"
+   ]
+  },
+  "quick_recon": {
+   "description": "Fast reconnaissance",
+   "domain": "TECHNOLOGY",
+   "agents": [
+    "recon-nmap-quick",
+    "recon-dns",
+    "recon-web-tech"
+   ]
+  },
+  "ad_attack": {
+   "description": "Active Directory attack path",
+   "domain": "TECHNOLOGY",
+   "agents": [
+    "ad-enum",
+    "ad-bloodhound",
+    "ad-kerberoast",
+    "ad-pass-spray"
+   ]
+  },
+  "code_review": {
+   "description": "Comprehensive code review",
+   "domain": "TECHNOLOGY",
+   "agents": [
+    "review-security",
+    "review-quality",
+    "review-performance",
+    "test-security"
+   ]
+  },
+  "verification": {
+   "description": "Multi-chain verification",
+   "domain": "TECHNOLOGY",
+   "agents": [
+    "chain-a",
+    "chain-b",
+    "chain-d",
+    "meta-aggregate"
+   ]
+  },
+  "full_blessing": {
+   "description": "Complete vault blessing operation",
+   "domain": "TECHNOLOGY",
+   "agents": [
+    "bless-index-generator",
+    "bless-technique-doc",
+    "bless-apt-profile",
+    "bless-detection-doc",
+    "bless-wiki-linker"
+   ]
+  },
+  "contract_review": {
+   "description": "Full contract review team for commercial agreements",
+   "domain": "LEGAL",
+   "agents": [
+    "legal-contract-commercial",
+    "legal-contract-licensing",
+    "legal-ip-tradesecret",
+    "legal-compliance-privacy"
+   ]
+  },
+  "due_diligence": {
+   "description": "M&A due diligence team",
+   "domain": "LEGAL",
+   "agents": [
+    "legal-contract-mna",
+    "legal-contract-employment",
+    "legal-ip-patent",
+    "legal-compliance-financial",
+    "legal-regulatory-financial"
+   ]
+  },
+  "ip_portfolio_review": {
+   "description": "Intellectual property portfolio assessment",
+   "domain": "LEGAL",
+   "agents": [
+    "legal-ip-patent",
+    "legal-ip-trademark",
+    "legal-ip-copyright",
+    "legal-ip-tradesecret"
+   ]
+  },
+  "compliance_audit": {
+   "description": "Comprehensive compliance audit team",
+   "domain": "LEGAL",
+   "agents": [
+    "legal-compliance-privacy",
+    "legal-compliance-security",
+    "legal-compliance-financial",
+    "legal-compliance-industry"
+   ]
+  },
+  "strategic_planning": {
+   "description": "Comprehensive strategic planning team",
+   "domain": "BUSINESS",
+   "agents": [
+    "business-strategy-corporate",
+    "business-strategy-competitive",
+    "business-strategy-growth",
+    "business-finance-valuation"
+   ]
+  },
+  "go_to_market": {
+   "description": "Product launch and go-to-market team",
+   "domain": "BUSINESS",
+   "agents": [
+    "business-marketing-product",
+    "business-marketing-digital",
+    "business-marketing-brand",
+    "business-marketing-analysis"
+   ]
+  },
+  "operational_excellence": {
+   "description": "Operations improvement team",
+   "domain": "BUSINESS",
+   "agents": [
+    "business-ops-process",
+    "business-ops-supply-chain",
+    "business-ops-quality",
+    "business-ops-scaling"
+   ]
+  },
+  "financial_analysis": {
+   "description": "Comprehensive financial analysis team",
+   "domain": "BUSINESS",
+   "agents": [
+    "business-finance-valuation",
+    "business-finance-investment",
+    "business-finance-risk",
+    "business-finance-treasury"
+   ]
+  },
+  "comprehensive_diagnosis": {
+   "description": "Full diagnostic workup team",
+   "domain": "MEDICAL",
+   "agents": [
+    "medical-diagnosis-differential",
+    "medical-diagnosis-imaging",
+    "medical-diagnosis-laboratory",
+    "medical-diagnosis-genetic"
+   ]
+  },
+  "treatment_planning": {
+   "description": "Multidisciplinary treatment planning",
+   "domain": "MEDICAL",
+   "agents": [
+    "medical-treatment-pharmacology",
+    "medical-treatment-surgical",
+    "medical-treatment-therapeutic",
+    "medical-treatment-palliative"
+   ]
+  },
+  "clinical_research": {
+   "description": "Clinical research design team",
+   "domain": "MEDICAL",
+   "agents": [
+    "medical-research-clinical-trials",
+    "medical-research-epidemiology",
+    "medical-research-translational"
+   ]
+  },
+  "healthcare_quality": {
+   "description": "Quality and operations improvement",
+   "domain": "MEDICAL",
+   "agents": [
+    "medical-operations-quality",
+    "medical-operations-administration",
+    "medical-operations-informatics"
+   ]
+  },
+  "systems_engineering_review": {
+   "description": "Complete systems engineering review team",
+   "domain": "ENGINEERING",
+   "agents": [
+    "engineering-systems-requirements",
+    "engineering-systems-architecture",
+    "engineering-systems-verification",
+    "engineering-fmea-specialist",
+    "engineering-reliability"
+   ]
+  },
+  "product_design_review": {
+   "description": "Product design review team",
+   "domain": "ENGINEERING",
+   "agents": [
+    "engineering-mechanical-design",
+    "engineering-mechanical-manufacturing",
+    "engineering-fmea-specialist",
+    "engineering-cost",
+    "engineering-safety"
+   ]
+  },
+  "embedded_system_design": {
+   "description": "Embedded system design team",
+   "domain": "ENGINEERING",
+   "agents": [
+    "engineering-electrical-embedded",
+    "engineering-electrical-signal",
+    "engineering-systems-integration",
+    "engineering-systems-verification"
+   ]
+  },
+  "infrastructure_project": {
+   "description": "Civil infrastructure project team",
+   "domain": "ENGINEERING",
+   "agents": [
+    "engineering-civil-structural",
+    "engineering-civil-geotechnical",
+    "engineering-civil-water",
+    "engineering-civil-transportation"
+   ]
+  },
+  "scientific_research": {
+   "description": "Full scientific research analysis team",
+   "domain": "SCIENCE",
+   "agents": [
+    "science-res-experimental",
+    "science-res-statistical",
+    "science-res-reproducibility",
+    "science-res-ethics"
+   ]
+  },
+  "physical_science_review": {
+   "description": "Physical science analysis team",
+   "domain": "SCIENCE",
+   "agents": [
+    "science-phy-physics",
+    "science-phy-chemistry",
+    "science-res-experimental"
+   ]
+  },
+  "life_science_review": {
+   "description": "Life science analysis team",
+   "domain": "SCIENCE",
+   "agents": [
+    "science-lif-biology",
+    "science-lif-genetics",
+    "science-res-statistical"
+   ]
+  },
+  "risk_management_full": {
+   "description": "Complete risk management cycle",
+   "domain": "CROSS_DOMAIN",
+   "agents": [
+    "crossdomain-rsk-assessment",
+    "crossdomain-rsk-mitigation",
+    "crossdomain-rsk-monitoring",
+    "crossdomain-rsk-communication"
+   ]
+  },
+  "project_lifecycle": {
+   "description": "Full project management lifecycle",
+   "domain": "CROSS_DOMAIN",
+   "agents": [
+    "crossdomain-prj-planning",
+    "crossdomain-prj-execution",
+    "crossdomain-prj-monitoring",
+    "crossdomain-prj-agile"
+   ]
+  },
+  "quality_system": {
+   "description": "Quality management system",
+   "domain": "CROSS_DOMAIN",
+   "agents": [
+    "crossdomain-qua-standards",
+    "crossdomain-qua-auditing",
+    "crossdomain-qua-metrics",
+    "crossdomain-qua-improvement"
+   ]
+  },
+  "strategic_decision": {
+   "description": "Strategic decision-making team",
+   "domain": "CROSS_DOMAIN",
+   "agents": [
+    "crossdomain-dec-frameworks",
+    "crossdomain-dec-multicriteria",
+    "crossdomain-dec-uncertainty",
+    "crossdomain-dec-gametheory"
+   ]
+  }
+ },
+ "source_files": {
+  "technology": "registry.yaml",
+  "legal": "legal_agents.yaml",
+  "business": "business_agents.yaml",
+  "medical": "medical-registry.yaml",
+  "engineering": "engineering_agents.yaml",
+  "science": "science_crossdomain_registry.yaml",
+  "cross_domain": "science_crossdomain_registry.yaml"
+ },
+ "agent_counts": {
+  "technology": {
+   "security_reconnaissance": 15,
+   "security_web_exploitation": 20,
+   "security_privilege_escalation": 15,
+   "security_active_directory": 15,
+   "development_code_review": 5,
+   "development_testing": 3,
+   "development_debugging": 2,
+   "research_analysis": 5,
+   "research_osint": 3,
+   "verification_chains": 9,
+   "meta_agents": 6,
+   "vault_blessing": 5,
+   "subtotal": 103
+  },
+  "legal": {
+   "regulatory": 4,
+   "contract": 4,
+   "intellectual_property": 4,
+   "compliance": 4,
+   "subtotal": 16
+  },
+  "business": {
+   "strategy": 4,
+   "operations": 4,
+   "finance": 4,
+   "marketing": 4,
+   "subtotal": 16
+  },
+  "medical": {
+   "diagnosis": 4,
+   "treatment": 4,
+   "research": 4,
+   "operations": 4,
+   "subtotal": 16
+  },
+  "engineering": {
+   "systems": 4,
+   "mechanical": 4,
+   "electrical": 4,
+   "civil": 4,
+   "chemical": 4,
+   "cross_domain": 4,
+   "subtotal": 24
+  },
+  "science": {
+   "research_methodology": 4,
+   "physical_sciences": 4,
+   "life_sciences": 4,
+   "social_sciences": 4,
+   "subtotal": 16
+  },
+  "cross_domain": {
+   "risk_management": 4,
+   "project_management": 4,
+   "quality_assurance": 4,
+   "decision_analysis": 4,
+   "subtotal": 16
+  },
+  "TOTAL": 207
+ }
+}
