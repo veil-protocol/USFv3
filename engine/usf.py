@@ -30,6 +30,7 @@ from dataclasses import asdict, dataclass, field
 
 import calibrator as cal
 import codex
+import triage as _triage
 
 # archetype -> its two signature approaches (for codified spawn-prompts).
 _ARC_APPROACH: dict[str, list[str]] = {
@@ -332,6 +333,7 @@ class Plan:
     template: str | None
     specialists: list[dict]
     codified_prompts: list[str]
+    triage: dict
     verification_chains: list[str]
     expert_panel: list[dict]
     pipeline: list[dict]
@@ -372,7 +374,8 @@ def plan(task: str,
         aggregation=COMPUTE_TYPES[compute_type]["agg"],
         profile=profile, profile_desc=PROFILES[profile],
         model=model, use_archetypes=use_archetypes, template=tmpl, specialists=specialists,
-        codified_prompts=codified, verification_chains=chains, expert_panel=panel,
+        codified_prompts=codified, triage=_triage.triage(task),
+        verification_chains=chains, expert_panel=panel,
         pipeline=build_pipeline(c.domain, panel, c.chains),
         total_agents=len(chains) + len(panel),
         factors=asdict(c.factors), calibration_reasons=c.reasons,
@@ -398,6 +401,8 @@ def render_human(p: Plan) -> str:
         + (f"  [{TEMPLATE_LIBRARY[p.template]}]" if p.template else ""),
         f"  archetypes    : {'on' if p.use_archetypes else 'off (chains only)'}",
         f"  total agents  : {p.total_agents}  ({len(p.verification_chains)} chains + {len(p.expert_panel)} experts)",
+        f"  triage        : {'✓ valid' if p.triage['valid'] else '✗ failed: ' + ', '.join(p.triage['failed'])}"
+        + ("  [security-domain — authorized use]" if p.triage.get('security_flag') else ""),
         bar, "  EXPERT PANEL (meta-prompted from archetypes × domain)",
     ]
     for e in p.expert_panel:

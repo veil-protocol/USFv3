@@ -130,6 +130,20 @@ _ss.db.execute("UPDATE runs SET vision='HACKED' WHERE seq=0 AND session='s1'"); 
 check("session persistence (resume + tamper-evident chain)",
       len(_ss.history("s1")) == 2 and _r2["prior"] == 1 and _intact and not _ss.verify_chain("s1"))
 
+# 13. Triage (ENGINE-8) — 4-stage validation gates.
+from triage import triage as _tri
+_t_ok = _tri("audit the app for exploits and vulnerabilities")
+_t_bad = _tri("do everything and anything and all of it")
+check("triage 4-stage (valid passes; over-broad fails scope; sec flagged)",
+      _t_ok["valid"] and _t_ok["security_flag"] and not _t_bad["valid"] and "scope" in _t_bad["failed"])
+
+# 14. Horizon (ENGINE-7) — checkpoint / resume.
+from horizon import Horizon as _H
+_h = _H(":memory:")
+_h.checkpoint("j", "DETECT", {"d": 1}, "t1"); _h.checkpoint("j", "ELAB", {"d": 2}, "t2")
+_res = _h.resume("j")
+check("horizon checkpoint/resume", len(_h.steps("j")) == 2 and _res["name"] == "ELAB" and _res["state"]["d"] == 2)
+
 # --- report ---
 print("=" * 70)
 print("  USF v3 REBORN — SELF-TEST")
