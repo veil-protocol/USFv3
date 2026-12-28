@@ -92,7 +92,7 @@ check("codex wired into planner (codified prompts)",
       f"{len(_p.codified_prompts)} prompts")
 
 # 8. Registry is loaded + used: specialists selected for a security vision.
-_ps = _planner.plan("scan and enumerate the target network")
+_ps = _planner.plan("scan the target for vulnerabilities and exploits")
 _real, _stub = _planner.registry_stats()
 check("agent registry loaded + selected by domain",
       _real >= 100 and bool(_ps.specialists), f"{_real} live, {len(_ps.specialists)} selected")
