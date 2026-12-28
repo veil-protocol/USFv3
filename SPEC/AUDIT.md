@@ -42,8 +42,8 @@ or as prose):
 | R3 | Put `codex` on the live path; restore token-count / TLDR depth | ✅ done |
 | R4 | Wire Byzantine consensus into `verification.py` | ✅ done |
 | R5 | Give `oracle_meta` a real memory store + real gates (Reflexion/learning) | ✅ done |
-| R6 | Session persistence (`--session` + continuity ledger) | ⏳ |
-| R7 | Port Triage + Horizon TITAN engines | ⏳ |
+| R6 | Session persistence (`--session` + continuity ledger) | ✅ done |
+| R7 | Port Triage + Horizon TITAN engines | ✅ done |
 | R8 | Reclaim generic config (hardening/routing) · restore error categories · minor fixes | ✅ done |
 
 **All 8 remediation items complete.** The self-audit's findings are closed: the
