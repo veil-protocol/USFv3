@@ -162,6 +162,41 @@ def _diversity_ok(chain_ids: list[str]) -> bool:
 
 
 # --------------------------------------------------------------------------
+# Byzantine fault-tolerant consensus (ported from usf-7 omega/consensus.py).
+# Tolerates up to f < n/3 faulty/colluding voters: a verdict is byzantine-safe
+# only with a quorum of n-f (= 2f+1 at n = 3f+1) agreeing. Early-exits once the
+# quorum is reached.
+# --------------------------------------------------------------------------
+
+def byzantine_consensus(votes: list[ChainVote], early_exit: bool = True) -> dict:
+    n = len(votes)
+    if n == 0:
+        return {"decision": "NO-CONSENSUS", "n": 0, "f": 0, "quorum": 0,
+                "agree": 0, "disagree": 0, "byzantine_safe": False, "exit_at": None}
+    f = (n - 1) // 3                 # max tolerable faulty
+    quorum = n - f                   # 2f+1 when n = 3f+1
+    agree = sum(1 for v in votes if v.agrees)
+    disagree = n - agree
+    if agree >= quorum:
+        decision = "VERIFIED"
+    elif disagree >= quorum:
+        decision = "REFUTED"
+    else:
+        decision = "NO-CONSENSUS"
+    exit_at = None
+    if early_exit:
+        c = 0
+        for i, v in enumerate(votes, 1):
+            c += 1 if v.agrees else 0
+            if c >= quorum:
+                exit_at = i
+                break
+    return {"decision": decision, "n": n, "f": f, "quorum": quorum,
+            "agree": agree, "disagree": disagree,
+            "byzantine_safe": decision != "NO-CONSENSUS", "exit_at": exit_at}
+
+
+# --------------------------------------------------------------------------
 # Core: aggregate a set of chain votes into a verdict
 # --------------------------------------------------------------------------
 
@@ -222,6 +257,13 @@ def verify(votes: list[ChainVote], pl: int,
     else:
         verdict = "UNCERTAIN"
     reasons.append(f"effective agreement {eff_for:.2f} vs required {required:.2f}")
+
+    # Byzantine cross-check: is the verdict robust to up to f<n/3 faulty voters?
+    bz = byzantine_consensus(ordered)
+    reasons.append(f"byzantine: {bz['decision']} (quorum {bz['quorum']}/{bz['n']}, "
+                   f"tolerates f={bz['f']}; early-exit@{bz['exit_at']})")
+    if verdict == "VERIFIED" and not bz["byzantine_safe"]:
+        reasons.append("⚠ verdict NOT byzantine-safe (below 2f+1 quorum) — treat as provisional")
 
     return VerificationResult(verdict, round(confidence, 3), pl, eff_for, eff_against, required, reasons)
 

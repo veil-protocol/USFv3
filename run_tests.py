@@ -101,6 +101,14 @@ check("agent registry loaded + selected by domain",
 _lvl, _ = codex.tldr_best_fit("word " * 500, 40)
 check("codex TLDR level budget-fit", _lvl == 1)
 
+# 10. Byzantine consensus wired into verification (n=7, f=2, quorum=5).
+from verification import ChainVote as _CV, byzantine_consensus as _bz
+_bzr = _bz([_CV("A", True, .9), _CV("B", True, .9), _CV("C", True, .9),
+            _CV("D", True, .9), _CV("E", True, .9), _CV("G", False, .9), _CV("H", False, .9)])
+check("byzantine consensus (n=7,f=2,quorum=5) → VERIFIED byzantine-safe",
+      _bzr["decision"] == "VERIFIED" and _bzr["f"] == 2 and _bzr["quorum"] == 5
+      and _bzr["byzantine_safe"], f"agree={_bzr['agree']} exit@{_bzr['exit_at']}")
+
 # --- report ---
 print("=" * 70)
 print("  USF v3 REBORN — SELF-TEST")
