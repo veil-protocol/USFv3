@@ -42,4 +42,4 @@ scope_excluded:
 
 compatibility:
   supersedes: ["usf-2-prod", "usf-7", "USF-2"]
-  not_related: ["omega-v6 (separate pentest product)"]
+  not_related: ["a separate security-tooling product (out of scope)"]

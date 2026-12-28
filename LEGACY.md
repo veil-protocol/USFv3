@@ -11,7 +11,7 @@ forward into `engine/`, `SPEC/`, or `templates/`).
 | `veil-protocol/usf-2-prod` | the 6.9 heavy engine (~100K LOC) | archived — engine wiring harvested |
 | `veil-protocol/usf-7` | the 7.0 build (reverted) | archived — tested patterns cherry-picked |
 | `veil-protocol/USF-2` | an early 2.0 clean rebuild | archived — ancestor |
-| `veil-protocol/omega-v6` | **OMEGA pentest engine** | **not archived — separate product**, intentionally out of scope |
+| (a separate security-tooling product) | — | **not archived — separate product**, intentionally out of scope |
 
 ## What was carried forward
 

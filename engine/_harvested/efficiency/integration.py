@@ -70,7 +70,7 @@ _deduplicator: Optional[Deduplicator] = None
 _tiered_loader: Optional[TieredLoader] = None
 
 # Default vault path for deduplicator
-DEFAULT_VAULT_PATH = "/Users/sidious_transit/Desktop/Sharedv2/obsidian-vault4"
+DEFAULT_VAULT_PATH = "~/vault"  # placeholder — set via env; never hardcode a real local path
 
 # v6.9.0 FIX P0-4: Cap RAG fallback results to prevent context exhaustion
 MAX_FALLBACK_RAG_RESULTS = 15
