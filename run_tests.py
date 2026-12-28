@@ -84,6 +84,23 @@ _, stats = codex.assemble_context(
      ("# B\n\n" + "filler. " * 40, 0.2)], budget_tokens=60)
 check("efficiency reduces >1x (not truncation)", stats.ratio > 1.0, f"{stats.ratio:.2f}x")
 
+# 7. codex is ON THE LIVE PATH: the planner emits codified spawn-prompts via codex.
+import usf as _planner
+_p = _planner.plan("review this module for bugs")
+check("codex wired into planner (codified prompts)",
+      bool(_p.codified_prompts) and all("Role:" in c for c in _p.codified_prompts),
+      f"{len(_p.codified_prompts)} prompts")
+
+# 8. Registry is loaded + used: specialists selected for a security vision.
+_ps = _planner.plan("scan and enumerate the target network")
+_real, _stub = _planner.registry_stats()
+check("agent registry loaded + selected by domain",
+      _real >= 100 and bool(_ps.specialists), f"{_real} live, {len(_ps.specialists)} selected")
+
+# 9. codex TLDR 5-level budget fit.
+_lvl, _ = codex.tldr_best_fit("word " * 500, 40)
+check("codex TLDR level budget-fit", _lvl == 1)
+
 # --- report ---
 print("=" * 70)
 print("  USF v3 REBORN — SELF-TEST")

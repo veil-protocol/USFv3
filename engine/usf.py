@@ -29,6 +29,16 @@ import sys
 from dataclasses import asdict, dataclass, field
 
 import calibrator as cal
+import codex
+
+# archetype -> its two signature approaches (for codified spawn-prompts).
+_ARC_APPROACH: dict[str, list[str]] = {
+    "ARC-TH": ["reason from first principles", "surface hidden assumptions"],
+    "ARC-AD": ["assume adversarial inputs", "try to break the proposed solution"],
+    "ARC-IM": ["make it concrete and buildable", "match surrounding conventions"],
+    "ARC-ST": ["weigh second-order effects", "synthesize the pieces into one answer"],
+    "ARC-QA": ["hunt edge cases", "verify every claim against evidence"],
+}
 
 
 # --------------------------------------------------------------------------
@@ -321,6 +331,7 @@ class Plan:
     use_archetypes: bool
     template: str | None
     specialists: list[dict]
+    codified_prompts: list[str]
     verification_chains: list[str]
     expert_panel: list[dict]
     pipeline: list[dict]
@@ -349,6 +360,9 @@ def plan(task: str,
     model = model or auto_model(task, pl, c.domain)
     tmpl = template or select_template(c.domain)
     specialists = select_agents(c.domain)
+    # codex ON THE LIVE PATH: codify each panel member into a role-tag spawn-prompt.
+    codified = [codex.codify_persona(e["persona"], e["mode"], _ARC_APPROACH[e["archetype"]])
+                for e in panel]
 
     return Plan(
         task=task, domain=c.domain,
@@ -358,7 +372,7 @@ def plan(task: str,
         aggregation=COMPUTE_TYPES[compute_type]["agg"],
         profile=profile, profile_desc=PROFILES[profile],
         model=model, use_archetypes=use_archetypes, template=tmpl, specialists=specialists,
-        verification_chains=chains, expert_panel=panel,
+        codified_prompts=codified, verification_chains=chains, expert_panel=panel,
         pipeline=build_pipeline(c.domain, panel, c.chains),
         total_agents=len(chains) + len(panel),
         factors=asdict(c.factors), calibration_reasons=c.reasons,
@@ -398,6 +412,10 @@ def render_human(p: Plan) -> str:
     lines += [bar, "  PIPELINE"]
     for s in p.pipeline:
         lines.append(f"    [{s['stage']}] {s['name']:<11} {s['detail']}")
+    if p.codified_prompts:
+        lines += [bar, "  CODIFIED SPAWN PROMPTS (codex role-tag grammar)"]
+        for cp in p.codified_prompts:
+            lines.append("    " + cp.replace("\n", "\n    "))
     lines.append(bar)
     return "\n".join(lines)
 

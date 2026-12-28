@@ -80,7 +80,46 @@ def archetype_ref(arc_id: str, domain: str) -> str:
 # --------------------------------------------------------------------------
 
 def est_tokens(text: str) -> int:
-    return max(1, len(text) // 4)
+    """Token estimate. Uses tiktoken (cl100k_base) if installed; else ~chars/4."""
+    try:
+        import tiktoken
+        return len(tiktoken.get_encoding("cl100k_base").encode(text))
+    except Exception:
+        return max(1, len(text) // 4)
+
+
+# TLDR — 5 hierarchical detail levels (word-budget targeted, extractive/stdlib).
+# Mirrors usf-7's tldr_analyzer level scheme without an LLM dependency.
+TLDR_LEVELS: dict[int, tuple[str, int]] = {
+    1: ("ONE_LINER", 15), 2: ("PARAGRAPH", 75), 3: ("SECTION", 300),
+    4: ("DETAILED", 1500), 5: ("COMPLETE", 10 ** 9),
+}
+
+
+def tldr(text: str, level: int) -> str:
+    """Extractive summary targeting the level's word budget (stdlib, no LLM)."""
+    level = max(1, min(5, level))
+    budget = TLDR_LEVELS[level][1]
+    words = text.split()
+    if len(words) <= budget:
+        return text.strip()
+    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    out, used = [], 0
+    for s in sentences:
+        n = len(s.split())
+        if used + n > budget:
+            break
+        out.append(s); used += n
+    return (" ".join(out) if out else " ".join(words[:budget]) + " …").strip()
+
+
+def tldr_best_fit(text: str, max_tokens: int) -> tuple[int, str]:
+    """Highest TLDR level whose rendering fits the token budget."""
+    for lvl in (5, 4, 3, 2, 1):
+        s = tldr(text, lvl)
+        if est_tokens(s) <= max_tokens:
+            return lvl, s
+    return 1, tldr(text, 1)
 
 
 def _norm(text: str) -> str:

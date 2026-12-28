@@ -100,7 +100,7 @@ table states the honest current status (see `SPEC/AUDIT.md`).
 | Agent registry (103 live specialists + 104 source-stubs pending) | ✅ loaded + selected by domain |
 | Planner / staged pipeline / interactive gate | ✅ wired + tested |
 | Verification chains A–I (dependency-aware blind-vote) | ✅ wired; Byzantine consensus → re-wiring |
-| Codified-output grammar | ✅ wired · efficiency assembler (codex) → being put on the live path |
+| Codified-output grammar + efficiency (codex) | ✅ wired on the live path — planner emits codified spawn-prompts; TLDR L1–L5; tiktoken when available |
 | Self-evolution: capability-scope gate · version-lineage · bootstrap · cycle harness | ✅ wired (reproduces the paper's convergence) |
 | Self-evolution: learning / consensus / memory (SONA · learning-daemon · ledger) | ⏳ dormant in `_harvested/` → re-wiring |
 | Plan-mode hook | ✅ wired + tested |
