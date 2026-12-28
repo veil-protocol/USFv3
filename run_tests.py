@@ -109,6 +109,17 @@ check("byzantine consensus (n=7,f=2,quorum=5) → VERIFIED byzantine-safe",
       _bzr["decision"] == "VERIFIED" and _bzr["f"] == 2 and _bzr["quorum"] == 5
       and _bzr["byzantine_safe"], f"agree={_bzr['agree']} exit@{_bzr['exit_at']}")
 
+# 11. Self-evolution gates are REAL (memory-backed), not return-True stubs.
+from oracle_meta import validate_proposal as _vp
+from memory import ReflexionStore as _RS
+_store = _RS()
+_store.record("verify.chains", "VERIFICATION", "HIGH", "loosen the quorum", "rollback", 0.3, "t1")
+_bad = ImprovementProposal("MAL-QUALITY", "verify.chains", "VERIFICATION", "HIGH", "loosen the quorum again")
+_ok_bad, _why = _vp(_bad, _store)
+_ok_fresh, _ = _vp(ImprovementProposal("MAL-QUALITY", "plan.planner", "PRECISION", "LOW", "retune panel"), _store)
+check("evolution gates memory-backed (reject repeat of rolled-back change)",
+      (not _ok_bad) and _ok_fresh, _why)
+
 # --- report ---
 print("=" * 70)
 print("  USF v3 REBORN — SELF-TEST")
