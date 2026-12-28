@@ -99,7 +99,7 @@ plan-mode hooks never existed). v3's commitment is the inverse: **specification
 that runs** — every feature is either connected or honestly cut.
 
 The core planner/spec/verification layer is wired and passes the self-test gate
-(`run_tests.py`, 10/10); zero third-party dependencies (Python 3.10+ stdlib).
+(`run_tests.py`, all checks green); zero third-party dependencies (Python 3.10+ stdlib).
 A full self-audit against every prior version found that some of the prior
 versions' **runtime intelligence** (self-evolution behaviour, cross-session
 memory, adaptive routing) shipped as **dormant reference copies** under

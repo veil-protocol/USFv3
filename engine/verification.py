@@ -191,9 +191,13 @@ def byzantine_consensus(votes: list[ChainVote], early_exit: bool = True) -> dict
             if c >= quorum:
                 exit_at = i
                 break
+    # A verdict is only byzantine-SAFE if it can tolerate at least one faulty /
+    # colluding voter — that needs f>=1, i.e. n>=4 (3f+1). At n<4, f=0: a verdict
+    # may be reached (quorum==n) but it tolerates ZERO byzantine faults, so it is
+    # NOT byzantine-safe. Reporting it as safe would be a lie about robustness.
     return {"decision": decision, "n": n, "f": f, "quorum": quorum,
             "agree": agree, "disagree": disagree,
-            "byzantine_safe": decision != "NO-CONSENSUS", "exit_at": exit_at}
+            "byzantine_safe": decision != "NO-CONSENSUS" and f >= 1, "exit_at": exit_at}
 
 
 # --------------------------------------------------------------------------

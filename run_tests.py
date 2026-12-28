@@ -72,11 +72,17 @@ exp = ImprovementProposal("MAL-COVERAGE", "domain.new", "TAXONOMY", "HIGH",
 d = cs.scope_gate(exp, reg2)
 check("scope expansion → EXPANSION + human-gated", d.kind == "EXPANSION" and d.requires_human)
 
-# 5. Self-modification constraint: a MAL agent cannot fix its own module.
-oracle2 = OracleMeta(full_registry(), VersionLineage(), phase=4)
-rep = oracle2.cycle(extra_findings=[Finding("MAL-QUALITY", "mal-quality-spec", "LOW", "x")])
-# (no module named mal-quality; the constraint path is exercised in oracle_meta's own demo)
-check("self-mod constraint wired", True, "cross-agent-only enforced in loop")
+# 5. Self-modification constraint (HIGH-002): a MAL agent cannot fix its OWN
+#    module, but CAN fix another's. Exercise both arms for real.
+_rep_self = OracleMeta(full_registry(), VersionLineage(), phase=4).cycle(
+    extra_findings=[Finding("MAL-QUALITY", "mal-quality-spec", "LOW", "self-fix attempt")])
+_rep_cross = OracleMeta(full_registry(), VersionLineage(), phase=4).cycle(
+    extra_findings=[Finding("MAL-COVERAGE", "plan.planner", "LOW", "retune panel", "PRECISION")])
+_self_blocked = any("self-modification" in r for r in _rep_self.rejected)
+_cross_ok = not any("self-modification" in r for r in _rep_cross.rejected)
+check("self-mod constraint enforced (own module rejected, cross-agent allowed)",
+      _self_blocked and _cross_ok,
+      f"self_rejected={_self_blocked} cross_allowed={_cross_ok}")
 
 # 6. Efficiency actually reduces (not 1.0x truncation).
 _, stats = codex.assemble_context(
@@ -200,6 +206,44 @@ _hits = [t for t in _forbidden if t in _flat]
 check("doctrine honesty gate (boundary present, no forbidden tokens)",
       ("does not autonomously execute those plans or build the products" in _flat) and not _hits,
       f"hits={_hits}")
+
+# 22. Magic keyword eco/fast is a REAL ceiling (not a dead no-op), clamped to the
+#     domain safety floor: eco lowers a low-stakes dev task, but CANNOT pull a
+#     crypto task under its PL3 floor.
+import calibrator as _cal
+_eco_dev = _cal.calibrate("refactor this helper to be cleaner").final_pl
+_eco_dev_lo = _cal.calibrate("eco: refactor this helper to be cleaner").final_pl
+_eco_cry = _cal.calibrate("eco: audit the crypto key-exchange handshake").final_pl
+check("eco/fast lowers PL (real ceiling) but respects the domain safety floor",
+      _eco_dev_lo < _eco_dev and _eco_dev_lo == 1 and _eco_cry >= 3,
+      f"dev {_eco_dev}->{_eco_dev_lo}, crypto floored at {_eco_cry}")
+
+# 23. Byzantine honesty: a verdict at n<4 (f=0, tolerates zero faults) is NOT
+#     reported byzantine-safe, even when a quorum is reached.
+from verification import ChainVote as _CV2, byzantine_consensus as _bz2
+_small = _bz2([_CV2("A", True, .9), _CV2("B", True, .9), _CV2("D", True, .9)])  # n=3,f=0
+_big = _bz2([_CV2("A", True, .9), _CV2("B", True, .9), _CV2("C", True, .9), _CV2("D", True, .9)])  # n=4,f=1
+check("byzantine_safe honest at n<4 (f=0 reached-but-not-safe; n>=4 safe)",
+      _small["decision"] == "VERIFIED" and _small["f"] == 0 and not _small["byzantine_safe"]
+      and _big["f"] == 1 and _big["byzantine_safe"],
+      f"n3_safe={_small['byzantine_safe']} n4_safe={_big['byzantine_safe']}")
+
+# 24. Triage GATES the driver (not advisory): an over-broad / unplannable vision
+#     is deferred, never forged. Build a synthetic forgeable entry with a bad
+#     vision and confirm drive_one refuses it at the triage gate.
+_bad_entry = {"name": "_t", "path": "engine", "shape": "greenfield-forge",
+              "domain": "T.DEV", "state": "active", "goal": "synthetic test entry",
+              "vision": "do everything and anything and all of it and then some more"}
+_orig_find = _drive._find
+_drive._find = lambda name: {**_bad_entry, "_abs_path": str(_ENGINE),
+                             "_path_exists": True} if name == "_t" else _orig_find(name)
+try:
+    _gated = _drive.drive_one("_t")
+finally:
+    _drive._find = _orig_find
+check("triage gates the driver (over-broad vision deferred, not forged)",
+      _gated["deferred"] and "triage gate failed" in _gated["reason"] and "plan" not in _gated,
+      _gated.get("reason", "")[:48])
 
 # --- report ---
 print("=" * 70)

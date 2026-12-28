@@ -3,7 +3,7 @@
 #
 # Everything runs with plain `python3`:
 #   ./usf "your vision"            # or: python3 engine/usf.py "your vision"
-#   python3 run_tests.py           # self-test gate (10/10)
+#   python3 run_tests.py           # self-test gate (all checks green)
 #   python3 demos/run_all.py       # full demo
 #
 # The modules under engine/_harvested/ are reference-only (not imported); a few

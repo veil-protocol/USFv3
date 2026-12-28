@@ -35,6 +35,7 @@ import sys
 from dataclasses import asdict
 
 import usf
+import triage as _triage
 
 _PORTFOLIO_PATH = pathlib.Path(__file__).with_name("portfolio.json")
 _PORTFOLIO_LOCAL = pathlib.Path(__file__).with_name("portfolio.local.json")  # private, git-ignored
@@ -46,10 +47,30 @@ VALID_DOMAINS = {"auto", "T.SEC", "T.SEC.CRY", "T.DEV", "T.DEV.SEC", "T.AI",
                  "S.SCI", "F.FIN", "L.LAW", "L.LAW.REG", "M.MED", "M.MED.SURG",
                  "E.ENG", "E.ENG.AER", "E.ENG.NUC", "B.BIZ"}
 _REQUIRED = ("name", "path", "shape", "domain", "goal", "state", "vision")
-# Plan fields the forge DERIVES from one vision — the honest "eliminated" count.
-_DERIVED_FIELDS = ("domain", "precision_level", "compute_type", "aggregation",
-                   "model", "template", "expert_panel", "pipeline",
-                   "verification_chains", "triage", "specialists")
+
+
+def _count_eliminated(p: dict, plan) -> int:
+    """Honest count of per-vision config decisions the forge made that a human would
+    OTHERWISE have had to set by hand — counted with real cardinality, so it varies
+    across the portfolio instead of being a fixed constant.
+
+    Each item below is a distinct choice a human configuring this run would face:
+    detect the domain (only if not declared), calibrate precision (only if not
+    hinted), pick a compute type and a model tier, select a template (only if one
+    applies), and choose EACH expert persona, EACH specialist, and EACH
+    verification chain. The authored spawn-prompts are reported separately
+    (prompts_authored) — they are generated artifacts, not config decisions.
+    """
+    n = 0
+    n += 1 if p.get("domain") in (None, "", "auto") else 0   # domain detection
+    n += 1 if p.get("precision_hint") is None else 0         # precision calibration
+    n += 1                                                    # compute type
+    n += 1                                                    # model tier
+    n += 1 if plan.template else 0                            # template selection
+    n += len(plan.expert_panel)                               # each expert persona
+    n += len(plan.specialists)                                # each specialist
+    n += len(plan.verification_chains)                        # each verification chain
+    return n
 
 
 @functools.lru_cache(maxsize=1)
@@ -118,10 +139,17 @@ def drive_one(name: str) -> dict:
                               "propose implementation"}[p["shape"]]
         return {**base, "deferred": True, "reason": why}
 
+    # Triage GATE (not advisory here): a vision that fails syntax/semantic/scope is
+    # not plannable as-is, so the driver refuses rather than forge on garbage.
+    tri = _triage.triage(p["vision"])
+    if not tri["valid"]:
+        return {**base, "deferred": True,
+                "reason": f"triage gate failed ({', '.join(tri['failed'])}) — "
+                          f"vision not plannable as-is"}
+
     domain = None if p["domain"] in (None, "", "auto") else p["domain"]
     plan = usf.plan(p["vision"], domain=domain, precision=p.get("precision_hint"))
     d = asdict(plan)
-    eliminated = sum(1 for f in _DERIVED_FIELDS if f in d) + len(d.get("codified_prompts", []))
     return {**base, "deferred": False,
             "domain_declared": p["domain"], "domain_detected": plan.domain,
             "precision": plan.precision_level, "precision_label": plan.precision_label,
@@ -130,7 +158,8 @@ def drive_one(name: str) -> dict:
             "specialists": [s["id"] for s in plan.specialists],
             "chains": plan.verification_chains, "total_agents": plan.total_agents,
             "codified_prompts": plan.codified_prompts,
-            "decisions_eliminated": eliminated, "plan": d}
+            "decisions_eliminated": _count_eliminated(p, plan),
+            "prompts_authored": len(plan.codified_prompts), "plan": d}
 
 
 def drive_all() -> list[dict]:
@@ -180,7 +209,8 @@ def render_one(r: dict) -> str:
             f"  panel  : {', '.join(r['panel']) or '(none)'}",
             f"  specialists: {', '.join(r['specialists']) or '(none for this domain)'}",
             f"  chains : {', '.join(r['chains'])} · {r['total_agents']} agents",
-            f"  >> {r['decisions_eliminated']} human config-decisions eliminated for this vision",
+            f"  >> {r['decisions_eliminated']} human config-decisions eliminated · "
+            f"{r['prompts_authored']} spawn-prompts authored for this vision",
             _BAR]
     return "\n".join(out)
 
@@ -196,9 +226,10 @@ def render_sweep(reports: list[dict]) -> str:
                        f"{r['compute']:<10} {len(r['panel'])}exp/{len(r['chains'])}chain "
                        f"→ {r['decisions_eliminated']} elim")
     tot = sum(r["decisions_eliminated"] for r in forged)
+    tot_p = sum(r["prompts_authored"] for r in forged)
     out += [_BAR,
             f"  {len(forged)} projects driven · {len(reports) - len(forged)} deferred · "
-            f"{tot} total human config-decisions eliminated this sweep",
+            f"{tot} total config-decisions eliminated · {tot_p} spawn-prompts authored this sweep",
             f"  (amortized: eliminated once per project, every re-invocation — bounded & "
             f"multiplicative, not autonomous)", _BAR]
     return "\n".join(out)

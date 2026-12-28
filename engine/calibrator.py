@@ -140,19 +140,28 @@ _DOMAIN_SIGNALS: list[tuple[str, str]] = [
 
 
 # --------------------------------------------------------------------------
-# Magic-keyword precision overrides (the usf-7 ergonomics; highest wins).
-# These are detected here so the planner and the calibrator agree.
+# Magic-keyword precision overrides (the usf-7 ergonomics).
+# These are detected here so the planner and the calibrator agree. There are two
+# directions: RAISE keywords set a precision FLOOR (more rigor), LOWER keywords
+# set a CEILING (cheaper/faster) — but a LOWER keyword can never pull PL beneath
+# the domain's hard safety floor (you cannot `eco` your way under a crypto PL3).
 # --------------------------------------------------------------------------
 
-_MAGIC_KEYWORDS: dict[str, int] = {
+_MAGIC_RAISE: dict[str, int] = {
     "ultrathink": 5,
     "megathink": 5,
     "think harder": 3,
     "think hard": 3,
     "think": 2,
+}
+
+_MAGIC_LOWER: dict[str, int] = {
     "eco": 1,
     "fast": 1,
 }
+
+# Back-compat view of every magic keyword (raise + lower).
+_MAGIC_KEYWORDS: dict[str, int] = {**_MAGIC_RAISE, **_MAGIC_LOWER}
 
 
 @dataclass
@@ -219,11 +228,23 @@ def detect_domain(task: str) -> str:
     return "default"
 
 
-def detect_magic_keyword(task: str) -> Optional[int]:
-    """Return the highest PL implied by any magic keyword, else None."""
+def detect_magic_floor(task: str) -> Optional[int]:
+    """Highest precision FLOOR implied by a RAISE keyword (think/ultrathink), else None."""
     t = task.lower()
-    hits = [pl for kw, pl in _MAGIC_KEYWORDS.items() if kw in t]
+    hits = [pl for kw, pl in _MAGIC_RAISE.items() if kw in t]
     return max(hits) if hits else None
+
+
+def detect_magic_ceiling(task: str) -> Optional[int]:
+    """Lowest precision CEILING implied by a LOWER keyword (eco/fast), else None."""
+    t = task.lower()
+    hits = [pl for kw, pl in _MAGIC_LOWER.items() if kw in t]
+    return min(hits) if hits else None
+
+
+def detect_magic_keyword(task: str) -> Optional[int]:
+    """Back-compat: the RAISE floor implied by a magic keyword, else None."""
+    return detect_magic_floor(task)
 
 
 # --------------------------------------------------------------------------
@@ -343,12 +364,29 @@ def calibrate(task: str,
     final_pl = apply_overrides(base_pl, f, dom, reasons)
 
     if honor_keywords:
-        kw_pl = detect_magic_keyword(task)
-        if kw_pl is not None and kw_pl > final_pl:
-            reasons.append(f"magic keyword raises PL {final_pl} -> {kw_pl}")
-            final_pl = kw_pl
-        elif kw_pl is not None:
-            reasons.append(f"magic keyword (PL{kw_pl}) <= calibrated PL; no change")
+        # LOWER keyword (eco/fast): a ceiling, but never below the domain safety floor.
+        ceil_pl = detect_magic_ceiling(task)
+        if ceil_pl is not None and ceil_pl < final_pl:
+            _, floor_pl = DOMAIN_DEFAULTS.get(dom, DOMAIN_DEFAULTS["default"])
+            target = max(ceil_pl, floor_pl)
+            if target < final_pl:
+                if floor_pl > ceil_pl:
+                    reasons.append(f"eco/fast lowers PL {final_pl} -> {target} "
+                                   f"(clamped to '{dom}' safety floor PL{floor_pl})")
+                else:
+                    reasons.append(f"eco/fast lowers PL {final_pl} -> {target}")
+                final_pl = target
+            else:
+                reasons.append(f"eco/fast (PL{ceil_pl}) blocked by '{dom}' safety floor PL{floor_pl}; no change")
+
+        # RAISE keyword (think/ultrathink): a floor. Applied last, so an explicit
+        # raise wins over eco/fast if a prompt somehow carries both.
+        floor_kw = detect_magic_floor(task)
+        if floor_kw is not None and floor_kw > final_pl:
+            reasons.append(f"magic keyword raises PL {final_pl} -> {floor_kw}")
+            final_pl = floor_kw
+        elif floor_kw is not None:
+            reasons.append(f"magic keyword (PL{floor_kw}) <= calibrated PL; no change")
 
     return Calibration(
         task=task,
@@ -380,6 +418,8 @@ if __name__ == "__main__":
         "write a comprehensive research report synthesizing recent work on fixed points in self-improving systems",
         "hotfix the typo in the README now, urgent",
         "ultrathink: design the migration plan for our billing database",
+        "eco: refactor this helper function to be a bit cleaner",
+        "eco: audit the crypto key-exchange (safety floor should block the downgrade)",
     ]
     for d in demos:
         print(calibrate(d).summary())

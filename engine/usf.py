@@ -475,7 +475,8 @@ def render_interface() -> str:
     _real, _stub = registry_stats()
     out += ["", f"  AGENT REGISTRY   {_real} live specialists (+{_stub} source-stubs pending) — auto-selected by domain"]
 
-    out += ["", "  MAGIC KEYWORDS   ultrathink→PL5 · think→PL2 · eco→PL1",
+    out += ["", "  MAGIC KEYWORDS   ultrathink→PL5 · think→PL2 (raise/floor) · "
+            "eco/fast→PL1 (lower/ceiling, clamped to the domain safety floor)",
             "",
             "  PIPELINE   DETECT → CALIBRATE → META-PROMPT → ELABORATE → VERIFY → RENDER",
             "",
