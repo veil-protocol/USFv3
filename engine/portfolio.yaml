@@ -1,0 +1,76 @@
+# USF v3 — Portfolio manifest (EXAMPLE).
+#
+# This committed file is a SAFE EXAMPLE: its "projects" are this repo's own
+# subdirectories, so it is self-contained and leaks nothing. It exists to
+# demonstrate the schema and to let the self-test exercise `usf drive`.
+#
+# To drive YOUR OWN portfolio, copy this to a LOCAL, git-ignored manifest and
+# point it at your projects:
+#     cp engine/portfolio.yaml engine/portfolio.local.yaml   # edit paths/visions
+#     python3 -c "import yaml,json;json.dump(yaml.safe_load(open('engine/portfolio.local.yaml')),open('engine/portfolio.local.json','w'),indent=1)"
+# drive.py prefers portfolio.local.json when present. portfolio.local.* is
+# git-ignored on purpose — a project inventory + local paths is sensitive and
+# must never be published.
+#
+# shape governs driver behavior (the anti-theater gate):
+#   greenfield-forge / tool-extend -> full forge plan
+#   mature-maintain                -> DEFERS to direct work (no synthesis plan)
+#   frozen-spec                    -> REFUSES, states the standing constraint
+# domain: a taxonomy key (T.AI T.SEC T.SEC.CRY T.DEV T.DEV.SEC S.SCI F.FIN L.LAW
+#         M.MED E.ENG B.BIZ) or "auto". Rebuild the json after editing (see above).
+
+root: "."          # relative roots resolve against the repo; absolute paths pass through
+
+projects:
+  - name: engine
+    path: engine
+    shape: tool-extend
+    domain: T.AI
+    state: active
+    precision_hint: 4
+    goal: "The forge engine (planner, calibrator, verification)."
+    vision: "Extend the forge engine with a new calibration signal and keep the self-test green."
+
+  - name: spec-corpus
+    path: SPEC
+    shape: greenfield-forge
+    domain: T.AI
+    state: active
+    precision_hint: 3
+    goal: "The USF specification corpus."
+    vision: "Draft a new domain-adaptation spec section from first principles and wire it into the planner."
+
+  - name: templates
+    path: templates
+    shape: tool-extend
+    domain: T.DEV
+    state: active
+    precision_hint: 2
+    goal: "The domain template gallery."
+    vision: "Author a new domain template exhibit following the existing phase-spec conventions."
+
+  - name: demos
+    path: demos
+    shape: tool-extend
+    domain: T.SEC
+    state: active
+    precision_hint: 3
+    goal: "Worked runs and demonstrations."
+    vision: "Add a worked security audit demonstration that exercises the verification chains end to end."
+
+  # ---- non-forge-shaped: the driver DEFERS / REFUSES (anti-theater) ----
+  - name: config
+    path: config
+    shape: mature-maintain
+    domain: T.DEV
+    state: active
+    goal: "Stable configuration (engines, chains, modes, profiles)."
+    vision: "(stable configuration surface — make targeted direct edits, not a synthesis plan)"
+
+  - name: integration
+    path: .claude
+    shape: frozen-spec
+    domain: T.DEV
+    state: active
+    goal: "Claude Code integration surface (hooks + skills)."
+    vision: "(frozen integration surface under a do-not-regenerate rule — the driver must not propose rebuilding it)"

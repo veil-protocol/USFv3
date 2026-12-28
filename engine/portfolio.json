@@ -1,0 +1,63 @@
+{
+ "root": ".",
+ "projects": [
+  {
+   "name": "engine",
+   "path": "engine",
+   "shape": "tool-extend",
+   "domain": "T.AI",
+   "state": "active",
+   "precision_hint": 4,
+   "goal": "The forge engine (planner, calibrator, verification).",
+   "vision": "Extend the forge engine with a new calibration signal and keep the self-test green."
+  },
+  {
+   "name": "spec-corpus",
+   "path": "SPEC",
+   "shape": "greenfield-forge",
+   "domain": "T.AI",
+   "state": "active",
+   "precision_hint": 3,
+   "goal": "The USF specification corpus.",
+   "vision": "Draft a new domain-adaptation spec section from first principles and wire it into the planner."
+  },
+  {
+   "name": "templates",
+   "path": "templates",
+   "shape": "tool-extend",
+   "domain": "T.DEV",
+   "state": "active",
+   "precision_hint": 2,
+   "goal": "The domain template gallery.",
+   "vision": "Author a new domain template exhibit following the existing phase-spec conventions."
+  },
+  {
+   "name": "demos",
+   "path": "demos",
+   "shape": "tool-extend",
+   "domain": "T.SEC",
+   "state": "active",
+   "precision_hint": 3,
+   "goal": "Worked runs and demonstrations.",
+   "vision": "Add a worked security audit demonstration that exercises the verification chains end to end."
+  },
+  {
+   "name": "config",
+   "path": "config",
+   "shape": "mature-maintain",
+   "domain": "T.DEV",
+   "state": "active",
+   "goal": "Stable configuration (engines, chains, modes, profiles).",
+   "vision": "(stable configuration surface \u2014 make targeted direct edits, not a synthesis plan)"
+  },
+  {
+   "name": "integration",
+   "path": ".claude",
+   "shape": "frozen-spec",
+   "domain": "T.DEV",
+   "state": "active",
+   "goal": "Claude Code integration surface (hooks + skills).",
+   "vision": "(frozen integration surface under a do-not-regenerate rule \u2014 the driver must not propose rebuilding it)"
+  }
+ ]
+}

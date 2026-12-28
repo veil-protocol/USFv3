@@ -6,3 +6,7 @@ __pycache__/
 *.sqlite
 *.db
 .DS_Store
+
+# private portfolio manifest — never publish (local project inventory + paths)
+engine/portfolio.local.yaml
+engine/portfolio.local.json

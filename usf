@@ -3,4 +3,7 @@
 #   ./usf "your vision here" [--precision N] [--compute TYPE] [--json]
 #   ./usf --show-interface
 # No install, no dependencies (Python 3.10+ stdlib only).
-exec python3 "$(cd "$(dirname "$0")" && pwd)/engine/usf.py" "$@"
+#   ./usf drive --list | <project> | --all | --audit     (portfolio control plane)
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ "$1" = "drive" ]; then shift; exec python3 "$DIR/engine/drive.py" "$@"; fi
+exec python3 "$DIR/engine/usf.py" "$@"

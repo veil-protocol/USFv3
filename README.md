@@ -77,6 +77,19 @@ python3 engine/calibrator.py                                            # calibr
 
 Magic keywords steer precision inline: `ultrathink` → PL5, `think` → PL2, `eco` → PL1.
 
+Drive a whole portfolio of projects from one manifest (the control plane):
+
+```bash
+./usf drive --list                  # the portfolio + each project's shape
+./usf drive spec-corpus             # forge a calibrated plan for one vision
+./usf drive --all                   # sweep every forge-shaped project
+./usf drive --audit                 # manifest <-> disk drift
+```
+
+`usf drive` is a **planner/front-door**, not an autonomous executor — it emits
+calibrated plans and *defers* on mature code / *refuses* on frozen specs rather
+than produce confident filler. Scope + invariants: `SPEC/USF-AS-DRIVER.md`.
+
 ## Status
 
 This is a **consolidation + wiring** release. The defining finding of the audit

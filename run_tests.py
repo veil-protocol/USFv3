@@ -149,6 +149,58 @@ check("compute topologies + full template set restored",
       "supervisor_worker" in _planner.COMPUTE_TYPES and "map_reduce" in _planner.COMPUTE_TYPES
       and "TMPL-X-SCIBUS" in _planner.TEMPLATE_LIBRARY and len(_planner.TEMPLATE_LIBRARY) == 17)
 
+# 16. Portfolio manifest loads + validates + every path exists (AC-1/2/3).
+import drive as _drive
+_pf = _drive.load_portfolio()
+check("portfolio loads + schema + paths exist",
+      len(_pf) >= 5 and all(all(k in p for k in _drive._REQUIRED) for p in _pf)
+      and all(p["_path_exists"] for p in _pf), f"{len(_pf)} projects")
+
+# 17. drive_one on the first forge-shaped project returns a REAL plan (AC-5/6/9).
+_fp = next(p["name"] for p in _pf if p["shape"] in _drive.FORGEABLE)
+_rc = _drive.drive_one(_fp)
+check("drive_one forges a real plan",
+      (not _rc["deferred"]) and 1 <= _rc["precision"] <= 5 and bool(_rc["panel"])
+      and bool(_rc["codified_prompts"]) and bool(_rc["domain_detected"]) and bool(_rc["plan"]),
+      f"{_fp}: PL{_rc['precision']}, {_rc['decisions_eliminated']} elim")
+
+# 18. drive_all covers every entry, no silent skips (AC-10).
+_sweep = _drive.drive_all()
+check("drive_all covers the portfolio",
+      len(_sweep) == len(_pf) and all(r["deferred"] or r.get("plan") for r in _sweep))
+
+# 19. KEYSTONE (AC-8): plans genuinely VARY across the portfolio (not a stamper).
+_forged = [r for r in _sweep if not r["deferred"]]
+_doms = {r["domain_detected"] for r in _forged}
+_pls = {r["precision"] for r in _forged}
+_comps = {r["compute"] for r in _forged}
+check("plans VARY per project (keystone)",
+      len(_doms) >= 2 and len(_pls) >= 2 and len(_comps) >= 2,
+      f"{len(_doms)} domains, {len(_pls)} PLs, {len(_comps)} compute")
+
+# 20. Shape honesty: mature/frozen shapes DEFER, never emit a generic plan (anti-theater).
+_np = next((p["name"] for p in _pf if p["shape"] not in _drive.FORGEABLE), None)
+_rnp = _drive.drive_one(_np) if _np else {"deferred": True}
+_fz = next((p["name"] for p in _pf if p["shape"] == "frozen-spec"), None)
+_rfz = _drive.drive_one(_fz) if _fz else None
+check("mature/frozen shapes defer (anti-theater)",
+      _rnp["deferred"] and ("plan" not in _rnp)
+      and (_rfz is None or "do-not-build" in _rfz["reason"]))
+
+# 21. Doctrine honesty gate (AC-14): boundary present, no forbidden tokens in prose.
+import re as _re
+_doc = open("SPEC/USF-AS-DRIVER.md").read()
+# strip fenced blocks, then flatten whitespace + blockquote markers so wrapped
+# lines don't break substring checks.
+_flat = _re.sub(r"[\s>]+", " ", _re.sub(r"```.*?```", "", _doc, flags=_re.S)).lower()
+_forbidden = ["fully autonomous", "zero human", "fire-and-forget", "replaces human judgment",
+              "makes human review unnecessary", "superintelligence", "unbounded",
+              "infinite context", "self-improving without limits"]
+_hits = [t for t in _forbidden if t in _flat]
+check("doctrine honesty gate (boundary present, no forbidden tokens)",
+      ("does not autonomously execute those plans or build the products" in _flat) and not _hits,
+      f"hits={_hits}")
+
 # --- report ---
 print("=" * 70)
 print("  USF v3 REBORN — SELF-TEST")
