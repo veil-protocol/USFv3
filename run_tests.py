@@ -144,6 +144,11 @@ _h.checkpoint("j", "DETECT", {"d": 1}, "t1"); _h.checkpoint("j", "ELAB", {"d": 2
 _res = _h.resume("j")
 check("horizon checkpoint/resume", len(_h.steps("j")) == 2 and _res["name"] == "ELAB" and _res["state"]["d"] == 2)
 
+# 15. R8: distinct compute topologies restored + full 17-template set.
+check("compute topologies + full template set restored",
+      "supervisor_worker" in _planner.COMPUTE_TYPES and "map_reduce" in _planner.COMPUTE_TYPES
+      and "TMPL-X-SCIBUS" in _planner.TEMPLATE_LIBRARY and len(_planner.TEMPLATE_LIBRARY) == 17)
+
 # --- report ---
 print("=" * 70)
 print("  USF v3 REBORN — SELF-TEST")

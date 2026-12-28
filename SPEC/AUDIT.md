@@ -44,7 +44,18 @@ or as prose):
 | R5 | Give `oracle_meta` a real memory store + real gates (Reflexion/learning) | ✅ done |
 | R6 | Session persistence (`--session` + continuity ledger) | ⏳ |
 | R7 | Port Triage + Horizon TITAN engines | ⏳ |
-| R8 | Reclaim generic config (hardening/routing) · restore error categories · minor fixes | ⏳ |
+| R8 | Reclaim generic config (hardening/routing) · restore error categories · minor fixes | ✅ done |
+
+**All 8 remediation items complete.** The self-audit's findings are closed: the
+agent registry is loaded/selected, codex is on the live path, verification has
+Byzantine consensus, oracle_meta has a real memory store + real gates, session
+persistence + Triage + Horizon are wired, the over-excluded config is reclaimed
+(`config/hardening.yaml`), the error taxonomy is restored (197 codes), and the
+minor fixes landed. Self-test: 19/19.
+
+Still honestly dormant (tracked, not claimed as wired): SONA adaptive routing and
+the richer RAG-injecting spawner + multi-signal (ECE-calibrated) domain detector
+— these remain in `engine/_harvested/` behind the capability-scope gate.
 
 The guiding rule for remediation: **a claim becomes true by wiring, not by
 softening the words.** Until an item is wired, this repo describes it as dormant.

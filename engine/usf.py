@@ -88,6 +88,8 @@ COMPUTE_TYPES: dict[str, dict] = {
     "tournament":  {"agg": "elimination",                 "desc": "agents compete, winner takes all"},
     "critic_loop": {"agg": "refined",                     "desc": "generate, then critique"},
     "ensemble":    {"agg": "weighted_combination",        "desc": "multiple approaches combined"},
+    "supervisor_worker": {"agg": "supervisor_reduce",     "desc": "coordinator decomposes → workers → reduce"},
+    "map_reduce":  {"agg": "map_reduce",                  "desc": "split → map workers → reduce aggregator"},
 }
 
 # Keyword → compute auto-selection (highest-specificity first).
@@ -209,6 +211,7 @@ TEMPLATE_LIBRARY: dict[str, str] = {
     "TMPL-DEV-ENHANCED": "Software Development",
     "TMPL-X-SECBUS":     "Cross-domain: Security × Business",
     "TMPL-X-LEGTECH":    "Cross-domain: Legal × Tech",
+    "TMPL-X-SCIBUS":     "Cross-domain: Science × Business",
 }
 
 # domain family → default template.
@@ -435,7 +438,12 @@ def render_interface() -> str:
 
     out += ["", "  COMPUTE TYPES  (--compute)"]
     for name, meta in COMPUTE_TYPES.items():
-        out.append(f"    {'*' if name == 'parallel' else 'o'} {name:<12} {meta['desc']}  → {meta['agg']}")
+        out.append(f"    {'*' if name == 'parallel' else 'o'} {name:<18} {meta['desc']}")
+
+    out += ["", "  AUTO-DETECTION  (keyword → compute, when --compute omitted)"]
+    for signals, comp in _COMPUTE_SIGNALS:
+        out.append(f"    {', '.join(signals[:4]):<46} → {comp}")
+    out.append(f"    {'(default)':<46} → parallel")
 
     out += ["", "  PRECISION LEVELS  (--precision · chains · confidence)"]
     for lvl in range(1, 6):

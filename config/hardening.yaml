@@ -1,0 +1,49 @@
+# USF v3 — Hardening & Routing (reclaimed generic config)
+#
+# These blocks were over-excluded in v3's first cut: they lived in usf-7's
+# routing_rules.yaml and security.yaml, which were dropped wholesale as
+# "HIVEMIND-mesh". But the load-balancing / fallback policy and the security-
+# hardening doctrine below are domain-generic and reusable. The mesh-/offensive-
+# specific parts (Kali node identity, nmap/sqlmap routing, WS/Syncthing transport)
+# were correctly left out and are NOT reclaimed here.
+
+# --- Worker/agent load balancing (generic) ---
+load_balancing:
+  algorithm: "weighted_round_robin"
+  weights:
+    load: 0.4           # current CPU/memory load
+    success_rate: 0.3   # historical success
+    latency: 0.2        # responsiveness
+    queue_depth: 0.1    # pending tasks
+
+# --- Fallback policy when an agent/worker is unavailable (generic) ---
+fallback:
+  no_worker:      { action: "queue", timeout_s: 300 }
+  busy_worker:    { action: "route_to_fallback" }
+  worker_failure: { action: "reassign", max_retries: 3 }
+
+# --- Security hardening doctrine (generic; independent of any transport) ---
+encryption:
+  at_rest:
+    algorithm: "age"            # encrypt sensitive task/session data at rest
+  key_derivation:
+    algorithm: "argon2id"       # memory-hard KDF for secrets
+
+secrets:
+  # Scrub these before any content is logged, persisted, or injected into prompts.
+  forbidden_patterns: ["password", "api_key", "apikey", "token", "secret",
+                        "private_key", "aws_access_key", "bearer "]
+  vault_reference_prefix: "vault://"   # reference secrets, never inline them
+
+isolation:
+  # Per-task resource caps (defense against runaway/abuse).
+  limits:
+    memory_mb: 2048
+    cpu_seconds: 300
+    disk_mb: 512
+    network: "deny_by_default"
+
+audit:
+  # Append-only audit-event taxonomy (pairs with the self-evolution version lineage).
+  events: ["plan_created", "agent_spawned", "verification_run", "improvement_integrated",
+           "capability_scope_change", "rollback", "human_gate", "secret_access_denied"]
