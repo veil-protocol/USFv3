@@ -40,8 +40,8 @@ or as prose):
 | R1 | Integrity: correct overstated claims + fix hook over-trigger | ✅ done |
 | R2 | Wire `registry.json` into the planner (real agent selection) | ✅ done |
 | R3 | Put `codex` on the live path; restore token-count / TLDR depth | ✅ done |
-| R4 | Wire Byzantine consensus into `verification.py` | ⏳ |
-| R5 | Give `oracle_meta` a real memory store + real gates (Reflexion/learning) | ⏳ |
+| R4 | Wire Byzantine consensus into `verification.py` | ✅ done |
+| R5 | Give `oracle_meta` a real memory store + real gates (Reflexion/learning) | ✅ done |
 | R6 | Session persistence (`--session` + continuity ledger) | ⏳ |
 | R7 | Port Triage + Horizon TITAN engines | ⏳ |
 | R8 | Reclaim generic config (hardening/routing) · restore error categories · minor fixes | ⏳ |

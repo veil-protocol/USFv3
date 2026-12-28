@@ -486,6 +486,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--domain", help="override detected domain (taxonomy key, e.g. T.SEC)")
     ap.add_argument("--template", choices=list(TEMPLATE_LIBRARY), help="override the execution template")
     ap.add_argument("--no-archetypes", action="store_true", help="run verification chains only, no panel")
+    ap.add_argument("--session", help="persist/resume this session id (cross-session run history)")
     ap.add_argument("--json", action="store_true", help="emit machine-readable plan")
     ap.add_argument("--show-interface", action="store_true", help="show the full control panel")
     args = ap.parse_args(argv)
@@ -500,6 +501,15 @@ def main(argv: list[str] | None = None) -> int:
              profile=args.profile, model=args.model, use_archetypes=not args.no_archetypes,
              template=args.template)
     print(json.dumps(asdict(p), indent=2) if args.json else render_human(p))
+
+    if args.session:
+        import time
+        from session import SessionStore
+        store = SessionStore()
+        r = store.append(args.session, args.task, asdict(p), time.strftime("%Y%m%d%H%M%S"))
+        if not args.json:
+            print(f"\n  session '{args.session}': run #{r['seq'] + 1} "
+                  f"({r['prior']} prior) · chain {'intact' if store.verify_chain(args.session) else 'BROKEN'}")
     return 0
 
 

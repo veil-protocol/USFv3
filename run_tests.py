@@ -120,6 +120,16 @@ _ok_fresh, _ = _vp(ImprovementProposal("MAL-QUALITY", "plan.planner", "PRECISION
 check("evolution gates memory-backed (reject repeat of rolled-back change)",
       (not _ok_bad) and _ok_fresh, _why)
 
+# 12. Session persistence: hash-chained resume + tamper-evident.
+from session import SessionStore as _SS
+_ss = _SS(":memory:")
+_ss.append("s1", "vision one", {"pl": 4}, "t1")
+_r2 = _ss.append("s1", "vision two", {"pl": 3}, "t2")
+_intact = _ss.verify_chain("s1")
+_ss.db.execute("UPDATE runs SET vision='HACKED' WHERE seq=0 AND session='s1'"); _ss.db.commit()
+check("session persistence (resume + tamper-evident chain)",
+      len(_ss.history("s1")) == 2 and _r2["prior"] == 1 and _intact and not _ss.verify_chain("s1"))
+
 # --- report ---
 print("=" * 70)
 print("  USF v3 REBORN — SELF-TEST")

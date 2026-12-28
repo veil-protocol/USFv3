@@ -99,10 +99,11 @@ table states the honest current status (see `SPEC/AUDIT.md`).
 | Specs + template library + archetypes | ✅ consolidated (byte-identical to richest sources) |
 | Agent registry (103 live specialists + 104 source-stubs pending) | ✅ loaded + selected by domain |
 | Planner / staged pipeline / interactive gate | ✅ wired + tested |
-| Verification chains A–I (dependency-aware blind-vote) | ✅ wired; Byzantine consensus → re-wiring |
+| Verification chains A–I (dependency-aware blind-vote) + Byzantine consensus | ✅ wired (f<n/3 fault tolerance; verdicts flagged if not byzantine-safe) |
 | Codified-output grammar + efficiency (codex) | ✅ wired on the live path — planner emits codified spawn-prompts; TLDR L1–L5; tiktoken when available |
 | Self-evolution: capability-scope gate · version-lineage · bootstrap · cycle harness | ✅ wired (reproduces the paper's convergence) |
-| Self-evolution: learning / consensus / memory (SONA · learning-daemon · ledger) | ⏳ dormant in `_harvested/` → re-wiring |
+| Self-evolution: memory-backed gates + cross-session reflexion store | ✅ wired (gates consult recorded outcomes; loop writes back — learning loop closed) |
+| Self-evolution: SONA adaptive routing · session continuity ledger | ⏳ dormant in `_harvested/` → re-wiring (R6+) |
 | Plan-mode hook | ✅ wired + tested |
 
 Honesty note: `"207 agents"` means **103 fully-defined** specialist agents plus
