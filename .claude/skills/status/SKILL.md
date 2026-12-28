@@ -1,26 +1,33 @@
 ---
 name: status
-description: Check OMEGA-NEXUS MCP server health and available tools. Use to verify the system is working correctly.
+description: Check USF engine health and available options. Use to verify the system is working correctly.
 ---
 
-# OMEGA Status Check
+# USF Status Check
 
-Check system health and available tools.
+Check the shipped engine's health and show every available option. Stdlib only —
+no server, no network, no external services.
 
-## Execution
+## Steps
 
-```
-mcp__omega-nexus__omega_status()
-```
+1. **Run the self-test gate** (validates every wired module + the framework invariants):
+   ```bash
+   python3 run_tests.py
+   ```
+   Green across the board = the planner, calibrator, verification, evolution, session,
+   horizon, triage, and `drive` layers are all wired and passing.
 
-## Checks Performed
+2. **Show the control panel** (every knob the forge exposes):
+   ```bash
+   python3 engine/usf.py --show-interface
+   ```
 
-- MCP server initialization
-- SSH connectivity to Kali box
-- Environment configuration
-- Available tools (19 total)
-- Security module status
+3. **(Optional) Portfolio health** — manifest ↔ disk drift, if a portfolio is configured:
+   ```bash
+   python3 engine/drive.py --audit
+   ```
 
 ## Output
 
-Report overall health status and any issues detected.
+Report: self-test pass/fail count, the live specialist count from the control panel,
+and any drift from the portfolio audit. Flag any failing check with its name.

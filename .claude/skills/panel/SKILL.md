@@ -6,39 +6,36 @@ argument-hint: <task-description>
 
 # Expert Panel Analysis
 
-Create a panel of domain experts to analyze: $ARGUMENTS
+Convene a domain-expert panel to analyze: **$ARGUMENTS**
+
+The shipped forge synthesizes the panel for you — the 5 universal archetypes ×
+the detected domain → concrete expert personas, each with a codified spawn-prompt. Stdlib only.
 
 ## The 5 Universal Archetypes
 
 | ID | Name | Perspective |
 |----|------|-------------|
 | ARC-TH | Theoretical | Formal analysis, proofs, invariants |
-| ARC-AD | Adversarial | Attack surface, red team thinking |
+| ARC-AD | Adversarial | Attack surface, red-team thinking |
 | ARC-IM | Implementation | Engineering, optimization, scaling |
 | ARC-ST | Strategic | Big picture, trade-offs, planning |
-| ARC-QA | Quality | Testing, compliance, verification |
+| ARC-QA | Quality | Testing, verification, edge cases |
 
-## Execution
+## Steps
 
-1. Synthesize expert panel:
-```
-mcp__omega-nexus__omega_archetype(
-    action="synthesize_panel",
-    task="$ARGUMENTS",
-    panel_size=5
-)
-```
+1. **Synthesize the panel** (prints the personas + their codified role-tag spawn-prompts):
+   ```bash
+   python3 engine/usf.py "$ARGUMENTS"
+   ```
+   Read the `EXPERT PANEL` block and the `CODIFIED SPAWN PROMPTS` block.
 
-2. Spawn agents for parallel analysis:
-```
-mcp__omega-nexus__omega_spawn(agents=<panel_experts>, task="$ARGUMENTS")
-```
+2. **Spawn each panel member** as a parallel subagent, using its codified prompt verbatim as the
+   role brief. Give each the same task and let them analyze independently.
 
-3. Aggregate results:
-```
-mcp__omega-nexus__omega_aggregate(outputs=<results>, method="confidence_weighted_average")
-```
+3. **Aggregate** per the plan's `aggregation` method (shown in the plan — e.g.
+   `confidence_weighted_average`), and where the stakes warrant it, run the result through the
+   `verify` skill for a hardened consensus check.
 
 ## Output
 
-Report each expert's perspective and the aggregated consensus with confidence score.
+Each expert's perspective, then the aggregated synthesis with a confidence note and any dissent.

@@ -6,45 +6,31 @@ argument-hint: <topic>
 
 # Deep Research
 
-Research: $ARGUMENTS
+Research: **$ARGUMENTS**
 
-## Execution
+Configures a research-grade run with the shipped forge, then conducts the research with
+your own retrieval tools and verifies the findings with the engine's consensus. Stdlib only —
+no bundled corpus; you supply the sources (web, files, connectors).
 
-1. **Primary search**
-```
-mcp__omega-nexus__omega_vault_query(
-    query="$ARGUMENTS",
-    context="security",
-    limit=25,
-    search_type="semantic"
-)
-```
+## Steps
 
-2. **Keyword search**
-```
-mcp__omega-nexus__omega_vault_query(
-    query="$ARGUMENTS",
-    search_type="fulltext",
-    limit=15
-)
-```
+1. **Configure the run** as a research task (science domain → multi-perspective panel, parallel compute):
+   ```bash
+   python3 engine/usf.py "$ARGUMENTS" --domain S.SCI --compute parallel
+   ```
+   This gives you the expert panel (Theorist / Skeptical Reviewer / Experimentalist / PI / Peer Reviewer)
+   and the verification depth.
 
-3. **Verify findings**
-```
-mcp__omega-nexus__omega_verify(
-    claim="Research findings on $ARGUMENTS",
-    chain_count=3
-)
-```
+2. **Gather sources** with your available tools (web search/fetch, local files, connectors). Prefer
+   primary sources; record each claim with its citation.
 
-4. **Aggregate results**
-```
-mcp__omega-nexus__omega_aggregate(
-    outputs=[primary, keyword, related],
-    method="weighted_combination"
-)
-```
+3. **Analyze from each panel perspective** — especially the Skeptical Reviewer (look for
+   disconfirming evidence) and the Peer Reviewer (method soundness).
+
+4. **Verify the key findings** via the `verify` skill: run the calibrated chains and aggregate with
+   `engine/verification.py`, so the report's confidence is earned, not asserted.
 
 ## Output
 
-Comprehensive research report with verified findings.
+A research report: findings with citations, each tagged with its verified confidence and
+`[LIMITATION]` where evidence is thin or contested.

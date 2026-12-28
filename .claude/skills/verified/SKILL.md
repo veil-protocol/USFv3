@@ -6,33 +6,27 @@ argument-hint: <operation>
 
 # Verified Execution
 
-Execute with verification: $ARGUMENTS
+Execute, then verify with consensus: **$ARGUMENTS**
 
-## Execution
+A thin wrapper over the shipped forge: do the work, then subject the result to the
+`verify` skill's hardened multi-chain consensus (`engine/verification.py`). Stdlib only.
 
-1. **Primary execution**
-- Execute the requested operation
-- Capture output and results
+## Steps
 
-2. **Verification chain**
-```
-mcp__omega-nexus__omega_vault_query(
-    query="$ARGUMENTS verification validation",
-    context="security",
-    limit=10
-)
-```
+1. **Plan the operation** so execution inherits the forge's precision + panel:
+   ```bash
+   python3 engine/usf.py "$ARGUMENTS"
+   ```
 
-3. **Cross-reference**
-- Compare against known-good patterns
-- Validate output format
-- Check for anomalies
+2. **Execute** the operation with your own tools, capturing the concrete output/result.
 
-4. **Consensus**
-- Require agreement across checks
-- Flag discrepancies
-- Report confidence level
+3. **Verify the result** — invoke the `verify` skill on the claim "the result of $ARGUMENTS is correct",
+   running each calibrated chain independently and aggregating with
+   `engine/verification.py` (see the `verify` skill for the exact command).
+
+4. **Gate on the verdict**: ship only on `VERIFIED`; on `UNCERTAIN`/`REFUTED`, report the dissent
+   and what additional evidence would resolve it. Do not overstate confidence beyond the PL cap.
 
 ## Output
 
-Verified results with confidence score and validation details.
+The result, its verdict and confidence, and any discrepancies the chains surfaced.

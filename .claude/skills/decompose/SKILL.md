@@ -6,40 +6,31 @@ argument-hint: <complex-goal>
 
 # Goal Decomposition
 
-Decompose goal: $ARGUMENTS
+Decompose goal: **$ARGUMENTS**
 
-## Execution
+The shipped forge planner already decomposes a vision into a staged pipeline with a
+recommended compute topology; this skill reads that structure out as a task DAG. Stdlib only.
 
-1. **Analyze goal complexity**
-```
-mcp__omega-nexus__omega_vault_query(
-    query="$ARGUMENTS methodology steps phases",
-    context="security",
-    limit=10
-)
-```
+## Steps
 
-2. **Identify dependencies**
-- What must complete before what?
-- Parallel vs sequential tasks
-- Resource requirements
+1. **Run the planner** and read the pipeline + compute recommendation:
+   ```bash
+   python3 engine/usf.py "$ARGUMENTS" --json
+   ```
 
-3. **Create execution DAG**
-- Root: Original goal
-- Nodes: Subtasks
-- Edges: Dependencies
+2. **Check the triage gate** (`triage.valid`). If the goal is over-broad (fails `scope`),
+   split it into bounded sub-goals and re-run per sub-goal.
+
+3. **Form the DAG** from the plan: the 6 pipeline stages are the backbone; the
+   `compute_type`/`aggregation` tell you which sub-tasks run in parallel vs sequentially.
 
 ## Output Format
 
 ```
-Goal: $ARGUMENTS
-├── Phase 1: [subtask]
-│   ├── Step 1.1: [action]
-│   └── Step 1.2: [action]
-├── Phase 2: [subtask] (depends on Phase 1)
-└── Phase 3: [subtask] (parallel with Phase 2)
+Goal: $ARGUMENTS   [triage: valid?]   compute: <type>
+├── Phase 1: DETECT/CALIBRATE   [config]
+├── Phase 2: META-PROMPT        [spawn the panel]
+├── Phase 3: ELABORATE          [draft → Attack-Fix-Verify]  (parallel across panel)
+├── Phase 4: VERIFY             [N chains → consensus]
+└── Phase 5: RENDER             [assemble output]
 ```
-
-## Output
-
-Hierarchical task breakdown with dependencies and execution order.
